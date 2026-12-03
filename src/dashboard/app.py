@@ -1,4 +1,4 @@
-"""T22 (Phúc; mockup T21 & review UI: Vy) — Dashboard cảnh báo gian lận thời gian thực."""
+"""T22 (Phúc; wireframe T21 & review UI: Vy) — Dashboard cảnh báo gian lận thời gian thực."""
 import json
 
 import pandas as pd

@@ -1,4 +1,4 @@
-"""T24 (Phúc) — dữ liệu từ T26 (Hoà): Throughput, latency end-to-end theo tốc độ producer và số partition."""
+"""T24 (Phúc) — dữ liệu từ T26 (Hoà): Throughput, latency end-to-end theo tốc độ producer."""
 from pathlib import Path
 
 import pandas as pd

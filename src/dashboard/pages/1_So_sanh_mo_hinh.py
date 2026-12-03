@@ -1,4 +1,4 @@
-"""T24 (Phúc) — dữ liệu từ T25 (Tố). — So sánh LR / RF / XGBoost / Autoencoder / Hybrid."""
+"""T24 (Phúc) — dữ liệu từ T25 (Tố). — So sánh LR / RF / XGBoost / Autoencoder / XGBoost+ae_score."""
 import json
 from pathlib import Path
 

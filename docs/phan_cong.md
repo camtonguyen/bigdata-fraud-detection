@@ -40,10 +40,10 @@ Kế hoạch 4 tuần: **20/11/2026 – 17/12/2026**. Bản gốc có công th�
 | T18 | Kafka Producer: phát lại PaySim theo step, chỉnh tốc độ (tx/s) | Phúc | Hoà: Tạo topic, kiểm tra số partition | T02, T04 | 1–2 | 03/12 | `src/producer/` |
 | T19 | Spark Structured Streaming: đọc Kafka, parse, feature, chấm điểm (dùng model giả cho tới khi có model registry) | Hoà | Tố: Hướng dẫn tích hợp module features | T11, T18 | 3 | 10/12 | `src/streaming/` |
 | T20 | Sink kết quả ra HDFS/Hive (Parquet) + topic fraud-alerts, checkpoint | Hoà | — | T07, T19 | 3–4 | 17/12 | `src/streaming/` |
-| T21 | Phác thảo dashboard 1 trang có tab (wireframe đơn giản, không cần mockup Figma) | Vy | Phúc: Góp ý khả năng hiện thực bằng Streamlit | T02 | 1–2 | 03/12 | `design/` |
-| T22 | Dashboard Streamlit 1 trang: luồng real-time, bảng cảnh báo, KPI (dùng dữ liệu giả theo data contract) | Phúc | Vy: Review giao diện so với mockup | T21 | 1–3 | 10/12 | `src/dashboard/` |
+| T21 | Phác thảo dashboard (wireframe đơn giản, không cần mockup Figma) | Vy | Phúc: Góp ý khả năng hiện thực bằng Streamlit | T02 | 1–2 | 03/12 | `design/` |
+| T22 | Dashboard Streamlit: luồng real-time, bảng cảnh báo, KPI (dùng dữ liệu giả theo data contract) | Phúc | Vy: Review giao diện so với wireframe | T21 | 1–3 | 10/12 | `src/dashboard/` |
 | T23 | Theme Streamlit cơ bản (màu/font theo style guide) | Vy | — | T22 | 3 | 10/12 | `src/dashboard/` |
-| T24 | Hai tab so sánh mô hình & hiệu năng (đọc metrics.json, benchmark.csv theo data contract) | Phúc | — | T22 | 2–3 | 10/12 | `src/dashboard/pages/` |
+| T24 | Hai trang phụ so sánh mô hình & hiệu năng (đọc metrics.json, benchmark.csv theo data contract) | Phúc | — | T22 | 2–3 | 10/12 | `src/dashboard/pages/` |
 | T25 | Thực nghiệm so sánh LR / RF / XGB / AE / XGB+ae_score, đối chiếu luật `isFlaggedFraud`: PR-AUC, ROC-AUC, Precision, Recall, F1 | Tố | Phúc: Chạy lại baseline trên cùng tập test | T13, T16 | 4 | 17/12 | `results/experiments/` |
 | T26 | Đo hiệu năng: throughput, latency end-to-end ở 3 mức tốc độ producer (3 partition cố định) | Hoà | Phúc: Chạy producer ở nhiều tốc độ | T20 | 4 | 17/12 | `results/benchmark/` |
 | T27 | Kiểm thử tích hợp end-to-end & sửa lỗi | Phúc | Hoà: Sửa lỗi phía hạ tầng/streaming | T20, T22, T17 | 4 | 17/12 | `tests/` |

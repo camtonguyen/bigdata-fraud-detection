@@ -30,7 +30,7 @@ Topic `fraud-alerts`, 3 partition, key = `nameOrig`. Chỉ phát giao dịch có
 | Trường | Kiểu | Ghi chú |
 |---|---|---|
 | `ae_score` | float | lỗi tái tạo của Autoencoder, chuẩn hóa theo `ae_p99` (mục 4); cũng là đặc trưng đầu vào của XGBoost |
-| `hybrid_score` | float | xác suất gian lận của XGBoost (đã dùng `ae_score` làm đặc trưng) |
+| `hybrid_score` | float | xác suất gian lận của XGBoost đã dùng `ae_score` làm đặc trưng (tên `hybrid_score` giữ nguyên để không đổi DDL, sink, dashboard) |
 | `is_fraud_pred` | int | `hybrid_score >= threshold` |
 | `reason` | string | luôn là `high_hybrid_score` (chưa có quy tắc lý do khác) |
 | `processed_time` | string (ts) | lúc Spark chấm điểm xong. `event_time` là thời gian mô phỏng nên T26 đo latency = `processed_time` − timestamp Kafka (cột `timestamp` khi đọc từ Kafka), không dùng `event_time` |
