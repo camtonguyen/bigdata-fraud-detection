@@ -15,11 +15,11 @@ T13,Baseline Logistic Regression & Random Forest (Spark MLlib),Phúc,Tố,Review
 T14,"XGBoost + tuning (scale_pos_weight, early stopping)",Tố,,,T12,3,2026-12-10,src/models/,Cao
 T15,"Deep Autoencoder: train trên giao dịch bình thường, ngưỡng reconstruction error",Tố,,,T12,2–3,2026-12-10,src/models/,Cao
 T16,"Lỗi tái tạo Autoencoder làm đặc trưng `ae_score` cho XGBoost (huấn luyện lại 1 lần), chọn ngưỡng theo PR-AUC",Tố,,,"T14, T15",4,2026-12-17,src/models/,Cao
-T17,Model registry & hàm score() dùng trong streaming (version v001, v002…),Hoà,Tố,Export model đúng định dạng đã thống nhất,T16,4,2026-12-17,src/models/,Trung bình
+T17,"Model registry & hàm score() dùng trong streaming (version v001, v002…)",Hoà,Tố,Export model đúng định dạng đã thống nhất,T16,4,2026-12-17,src/models/,Trung bình
 T18,"Kafka Producer: phát lại PaySim theo step, chỉnh tốc độ (tx/s)",Phúc,Hoà,"Tạo topic, kiểm tra số partition","T02, T04",1–2,2026-12-03,src/producer/,Cao
 T19,"Spark Structured Streaming: đọc Kafka, parse, feature, chấm điểm (dùng model giả cho tới khi có model registry)",Hoà,Tố,Hướng dẫn tích hợp module features,"T11, T18",3,2026-12-10,src/streaming/,Cao
 T20,"Sink kết quả ra HDFS/Hive (Parquet) + topic fraud-alerts, checkpoint",Hoà,,,"T07, T19",3–4,2026-12-17,src/streaming/,Cao
-T21,Phác thảo dashboard (wireframe đơn giản, không cần mockup Figma),Vy,Phúc,Góp ý khả năng hiện thực bằng Streamlit,T02,1–2,2026-12-03,design/,Cao
+T21,"Phác thảo dashboard (wireframe đơn giản, không cần mockup Figma)",Vy,Phúc,Góp ý khả năng hiện thực bằng Streamlit,T02,1–2,2026-12-03,design/,Cao
 T22,"Dashboard Streamlit: luồng real-time, bảng cảnh báo, KPI (dùng dữ liệu giả theo data contract)",Phúc,Vy,Review giao diện so với wireframe,T21,1–3,2026-12-10,src/dashboard/,Cao
 T23,"Theme Streamlit cơ bản (màu/font theo style guide)",Vy,,,T22,3,2026-12-10,src/dashboard/,Trung bình
 T24,"Hai trang phụ so sánh mô hình & hiệu năng (đọc metrics.json, benchmark.csv theo data contract)",Phúc,,,T22,2–3,2026-12-10,src/dashboard/pages/,Trung bình
