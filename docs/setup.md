@@ -39,7 +39,7 @@ make up
 docker compose -f infra/docker-compose.yml exec spark-master sh -c "pip install -q pytest && cd /opt/app && python -m pytest -q"
 ```
 
-Cách này chậm hơn và cần Docker đang chạy; lint (`ruff`, `mypy`) và hook git vẫn cần `make setup` trên máy.
+Cách này chậm hơn và cần Docker đang chạy; lint (`ruff`) và hook git vẫn cần `make setup` trên máy.
 
 `make tables` tạo bảng Hive `fraud.*`; chạy lại sau khi streaming ghi dữ liệu mới để đăng ký partition. Derby chỉ cho 1 phiên truy vấn bảng cùng lúc.
 

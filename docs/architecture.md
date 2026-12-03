@@ -7,12 +7,12 @@
 | Nguồn | PaySim CSV + Producer Python | Phát lại giao dịch theo `step`, chỉnh tốc độ |
 | Truyền tải | Apache Kafka (`transactions`, `fraud-alerts`) | Hàng đợi bền vững, phân partition theo `nameOrig` |
 | Xử lý | Spark Structured Streaming | Parse JSON, watermark, feature online, chấm điểm |
-| Mô hình | XGBoost + Deep Autoencoder (hybrid) | Phân loại có giám sát + phát hiện bất thường |
+| Mô hình | XGBoost + Deep Autoencoder | Autoencoder học trên giao dịch bình thường, lỗi tái tạo là đặc trưng bổ sung cho XGBoost |
 | Lưu trữ | HDFS + Hive (Parquet, partition `dt`) | Lưu raw, predictions, alerts. Hive = Hive support của Spark (metastore Derby nhúng), bảng external trỏ vào Parquet trên HDFS |
 | Hiển thị | Streamlit | Cảnh báo real-time, so sánh mô hình, hiệu năng |
 
 ## Luồng batch (huấn luyện)
-HDFS raw → Spark (features, split theo step) → LR / RF / XGB / AE → models/registry
+HDFS raw → Spark (features, split theo step) → LR / RF / XGB / AE → XGB + `ae_score` → models/registry
 
 ## Luồng streaming (suy luận)
 Producer → Kafka → Spark Streaming → (Hive predictions, Kafka fraud-alerts) → Dashboard
@@ -46,7 +46,11 @@ Batch: HDFS raw ──► Spark (build_features, split theo step) ──► LR/R
 | Thực nghiệm, benchmark | T25, T26 | `results/` | 5 |
 
 ## Quyết định chính
-- Hive dùng Hive support của Spark (metastore Derby), không dựng container Hive riêng, vì máy ≥ 8 GB RAM.
+- Hive dùng Hive support của Spark (metastore Derby nhúng), không dựng container Hive riêng, để Docker Compose nhẹ hơn và ít thành phần phải vận hành.
 - Kafka 3 partition, key = `nameOrig`: cùng khách hàng vào cùng partition, giữ thứ tự theo tài khoản.
 - Chỉ chấm điểm `TRANSFER` và `CASH_OUT`: gian lận PaySim chỉ nằm ở hai loại này.
 - Ngưỡng cảnh báo lấy từ `threshold.json` của model, không hard-code.
+
+## Phạm vi (khớp bản đăng ký trên sheet lớp)
+Làm: PaySim, Kafka → Spark Streaming → HDFS/Hive → Streamlit; LR, RF, XGBoost, Autoencoder (lỗi tái tạo làm đặc trưng cho XGBoost); đo Precision/Recall/F1/PR-AUC, throughput, latency.
+Không làm (chỉ nêu ở hướng phát triển): dữ liệu IEEE-CIS, SMOTE, đặc trưng cửa sổ theo tài khoản trong streaming, so sánh Spark vs Pandas, quét số partition, Flink/RabbitMQ (chỉ viết lý thuyết).

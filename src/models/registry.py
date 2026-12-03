@@ -20,13 +20,12 @@ def load_threshold(version: Path) -> dict:
 
 
 def score(df: DataFrame, dummy: bool = False) -> DataFrame:
-    """Thêm xgb_score, ae_score, hybrid_score, is_fraud_pred.
+    """Thêm ae_score, hybrid_score, is_fraud_pred.
 
     dummy=True: điểm giả để phát triển streaming/dashboard trước khi có model thật.
     """
     if dummy:
         s = F.rand(seed=42)
-        return (df.withColumn("xgb_score", s).withColumn("ae_score", s)
-                  .withColumn("hybrid_score", s)
+        return (df.withColumn("ae_score", s).withColumn("hybrid_score", s)
                   .withColumn("is_fraud_pred", (s > 0.99).cast("int")))
-    raise NotImplementedError("TODO T17: nạp xgb/ + autoencoder.keras và tính hybrid_score")
+    raise NotImplementedError("TODO T17: nạp autoencoder.keras tính ae_score, rồi xgb/ tính hybrid_score")

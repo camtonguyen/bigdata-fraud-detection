@@ -25,7 +25,7 @@ def main() -> None:
              .withWatermark("event_time", "1 minute"))
 
     feats = build_features(tx)
-    # TODO T19: gọi src.models.registry.score() (T17) và tính xgb_score, ae_score, hybrid_score
+    # TODO T19: gọi src.models.registry.score() (T17) và tính ae_score, hybrid_score
     scored = feats.withColumn("hybrid_score", F.lit(0.0))
 
     write_predictions(scored)
