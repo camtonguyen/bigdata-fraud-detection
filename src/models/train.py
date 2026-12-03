@@ -1,6 +1,6 @@
 """Điểm vào huấn luyện offline.
 
-T12 split/imbalance · T14 XGBoost · T15 Autoencoder · T16 hybrid (Tố) · T13 baseline LR/RF (Phúc)
+T12 split/imbalance · T14 XGBoost · T15 Autoencoder · T16 XGBoost + ae_score (Tố) · T13 baseline LR/RF (Phúc)
 """
 from src.common.config import CURATED_PATH
 from src.common.spark import get_spark
@@ -17,7 +17,7 @@ def main() -> None:
     spark = get_spark("fraud-train")
     df = build_features(spark.read.parquet(f"{CURATED_PATH}/transactions_raw"))
     train, test = time_split(df)
-    # TODO: from src.models import baseline, xgb_model, autoencoder, hybrid
+    # TODO: baseline -> xgb_model -> autoencoder -> huấn luyện lại xgb_model với cột ae_score
     print("train:", train.count(), "test:", test.count())
 
 
