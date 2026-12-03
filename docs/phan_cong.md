@@ -1,6 +1,6 @@
 # Phân công công việc – Nhóm 9
 
-Kế hoạch 4 tuần: **20/11/2026 – 17/12/2026**. Bản gốc có công thức và theo dõi trạng thái: file Excel `PhanCong_Nhom9_BigData.xlsx`. Đã rút gọn scope (tổng 254 giờ, trước đó 271): giờ tiết kiệm dành cho viết quyển > 40 trang.
+Kế hoạch 4 tuần: **20/11/2026 – 17/12/2026**. Bản gốc có công thức và theo dõi trạng thái: file Excel `PhanCong_Nhom9_BigData.xlsx`. Đã rút gọn scope (tổng 255 giờ, trước đó 271; Vy viết thêm Chương 2 phần hệ thống): giờ tiết kiệm dành cho viết quyển > 40 trang.
 
 | Tuần | Từ – đến |
 |---|---|
@@ -11,10 +11,10 @@ Kế hoạch 4 tuần: **20/11/2026 – 17/12/2026**. Bản gốc có công th�
 
 | Thành viên | Vai trò | Giờ chính | Giờ hỗ trợ | Tổng | % |
 |---|---|---|---|---|---|
-| Nguyễn Thị Cẩm Tố | Nhóm trưởng | 59 | 8 | 67 | 26.4% |
-| Huỳnh Duy Phúc | Nhóm phó | 56 | 9 | 65 | 25.6% |
-| Nguyễn Quang Hoà | Thành viên | 55 | 7 | 62 | 24.4% |
-| Nguyễn Thị Tường Vy | Thành viên | 56 | 4 | 60 | 23.6% |
+| Nguyễn Thị Cẩm Tố | Nhóm trưởng | 59 | 8 | 67 | 26.3% |
+| Huỳnh Duy Phúc | Nhóm phó | 56 | 9 | 65 | 25.5% |
+| Nguyễn Quang Hoà | Thành viên | 51 | 8 | 59 | 23.1% |
+| Nguyễn Thị Tường Vy | Thành viên | 60 | 4 | 64 | 25.1% |
 
 ## Danh sách task
 
@@ -51,7 +51,7 @@ Kế hoạch 4 tuần: **20/11/2026 – 17/12/2026**. Bản gốc có công th�
 | T29 | Viết Mở đầu (3–5 trang) | Vy | Phúc: Góp ý nội dung động lực, phạm vi | — | 1–2 | 03/12 | `report/` |
 | T30 | Chương 1 – phần công nghệ: Big Data 5V; HDFS, Hive, Kafka, Spark | Hoà | — | — | 1–2 | 03/12 | `report/` |
 | T31 | Chương 1 – phần các phương pháp phát hiện gian lận, lý do lựa chọn | Vy | Tố: Góp ý phần thuật toán | — | 2–3 | 10/12 | `report/` |
-| T32 | Chương 2 – phân tích hệ thống & công nghệ (kiến trúc, luồng dữ liệu) | Hoà | — | — | 3–4 | 17/12 | `report/` |
+| T32 | Chương 2 – phân tích hệ thống & công nghệ (kiến trúc, luồng dữ liệu) | Vy | Hoà: Soát tính đúng kỹ thuật phần hạ tầng và streaming | T03 | 3–4 | 17/12 | `report/` |
 | T33 | Chương 2 – tiền xử lý, xử lý mất cân bằng, mô hình & độ đo | Tố | — | — | 1–4 | 17/12 | `report/` |
 | T34 | Chương 3 – mô tả dữ liệu & xây dựng hệ thống (kèm screenshot) | Phúc | Vy: Chụp, chỉnh screenshot dashboard | T27 | 3–4 | 17/12 | `report/` |
 | T35 | Chương 3 – thực nghiệm so sánh mô hình & bình luận | Tố | — | T25 | 4 | 17/12 | `report/` |

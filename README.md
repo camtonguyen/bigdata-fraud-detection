@@ -12,7 +12,7 @@ chấm điểm gian lận cho từng giao dịch và cảnh báo trên dashboard
 | 26410134 | Nguyễn Thị Cẩm Tố | Nhóm trưởng | Dữ liệu & mô hình: kiến trúc, data contract, EDA, features, XGBoost, Autoencoder (lỗi tái tạo làm đặc trưng cho XGBoost), thực nghiệm |
 | 26410092 | Huỳnh Duy Phúc | Nhóm phó | Producer, baseline LR/RF, dashboard Streamlit, kiểm thử end-to-end, video, đóng gói nộp |
 | 26410042 | Nguyễn Quang Hoà | Thành viên | Hạ tầng & streaming: Docker, Hive, nạp dữ liệu, CI, Spark Streaming, sink, model registry, benchmark |
-| 26410158 | Nguyễn Thị Tường Vy | Thành viên | Thiết kế & trình bày: sơ đồ, wireframe, trực quan EDA, theme dashboard, slide, dàn trang, dựng video |
+| 26410158 | Nguyễn Thị Tường Vy | Thành viên | Thiết kế & trình bày: sơ đồ, wireframe, trực quan EDA, theme dashboard, Chương 2 phần hệ thống, slide, dàn trang, dựng video |
 
 Kế hoạch 4 tuần (20/11 – 17/12/2026), chi tiết từng task: [docs/phan_cong.md](docs/phan_cong.md). Phạm vi làm / không làm: cuối [docs/architecture.md](docs/architecture.md) (khớp bản đăng ký trên sheet lớp).
 

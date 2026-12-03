@@ -30,7 +30,7 @@ T28,Review chéo Pull Request mảng model & streaming,Hoà,,,—,2–4,2026-12-
 T29,Viết Mở đầu (3–5 trang),Vy,Phúc,"Góp ý nội dung động lực, phạm vi",—,1–2,2026-12-03,report/,Trung bình
 T30,"Chương 1 – phần công nghệ: Big Data 5V; HDFS, Hive, Kafka, Spark",Hoà,,,—,1–2,2026-12-03,report/,Trung bình
 T31,"Chương 1 – phần các phương pháp phát hiện gian lận, lý do lựa chọn",Vy,Tố,Góp ý phần thuật toán,—,2–3,2026-12-10,report/,Trung bình
-T32,"Chương 2 – phân tích hệ thống & công nghệ (kiến trúc, luồng dữ liệu)",Hoà,,,—,3–4,2026-12-17,report/,Cao
+T32,"Chương 2 – phân tích hệ thống & công nghệ (kiến trúc, luồng dữ liệu)",Vy,Hoà,Soát tính đúng kỹ thuật phần hạ tầng và streaming,T03,3–4,2026-12-17,report/,Cao
 T33,"Chương 2 – tiền xử lý, xử lý mất cân bằng, mô hình & độ đo",Tố,,,—,1–4,2026-12-17,report/,Cao
 T34,Chương 3 – mô tả dữ liệu & xây dựng hệ thống (kèm screenshot),Phúc,Vy,"Chụp, chỉnh screenshot dashboard",T27,3–4,2026-12-17,report/,Cao
 T35,Chương 3 – thực nghiệm so sánh mô hình & bình luận,Tố,,,T25,4,2026-12-17,report/,Cao
