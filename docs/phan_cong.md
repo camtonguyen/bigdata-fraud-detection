@@ -1,6 +1,6 @@
 # Phân công công việc – Nhóm 9
 
-Kế hoạch 4 tuần: **20/11/2026 – 17/12/2026**. Bản gốc có công thức và theo dõi trạng thái: file Excel `PhanCong_Nhom9_BigData.xlsx`.
+Kế hoạch 4 tuần: **20/11/2026 – 17/12/2026**. Bản gốc có công thức và theo dõi trạng thái: file Excel `PhanCong_Nhom9_BigData.xlsx`. Đã rút gọn scope (tổng 254 giờ, trước đó 271): giờ tiết kiệm dành cho viết quyển > 40 trang.
 
 | Tuần | Từ – đến |
 |---|---|
@@ -11,10 +11,10 @@ Kế hoạch 4 tuần: **20/11/2026 – 17/12/2026**. Bản gốc có công th�
 
 | Thành viên | Vai trò | Giờ chính | Giờ hỗ trợ | Tổng | % |
 |---|---|---|---|---|---|
-| Nguyễn Thị Cẩm Tố | Nhóm trưởng | 62 | 8 | 70 | 25.8% |
-| Huỳnh Duy Phúc | Nhóm phó | 58 | 9 | 67 | 24.7% |
-| Nguyễn Quang Hoà | Thành viên | 60 | 7 | 67 | 24.7% |
-| Nguyễn Thị Tường Vy | Thành viên | 63 | 4 | 67 | 24.7% |
+| Nguyễn Thị Cẩm Tố | Nhóm trưởng | 59 | 8 | 67 | 26.4% |
+| Huỳnh Duy Phúc | Nhóm phó | 56 | 9 | 65 | 25.6% |
+| Nguyễn Quang Hoà | Thành viên | 55 | 7 | 62 | 24.4% |
+| Nguyễn Thị Tường Vy | Thành viên | 56 | 4 | 60 | 23.6% |
 
 ## Danh sách task
 
