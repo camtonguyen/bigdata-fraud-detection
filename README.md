@@ -9,12 +9,12 @@ chấm điểm gian lận cho từng giao dịch và cảnh báo trên dashboard
 
 | MSSV | Họ và tên | Vai trò | Mảng phụ trách |
 |---|---|---|---|
-| 26410134 | Nguyễn Thị Cẩm Tố | Nhóm trưởng | Dữ liệu & mô hình: kiến trúc, data contract, EDA, features, XGBoost, Autoencoder, hybrid, thực nghiệm |
+| 26410134 | Nguyễn Thị Cẩm Tố | Nhóm trưởng | Dữ liệu & mô hình: kiến trúc, data contract, EDA, features, XGBoost, Autoencoder (lỗi tái tạo làm đặc trưng cho XGBoost), thực nghiệm |
 | 26410092 | Huỳnh Duy Phúc | Nhóm phó | Producer, baseline LR/RF, dashboard Streamlit, kiểm thử end-to-end, video, đóng gói nộp |
 | 26410042 | Nguyễn Quang Hoà | Thành viên | Hạ tầng & streaming: Docker, Hive, nạp dữ liệu, CI, Spark Streaming, sink, model registry, benchmark |
-| 26410158 | Nguyễn Thị Tường Vy | Thành viên | Thiết kế & trình bày: sơ đồ, mockup, trực quan EDA, theme dashboard, slide, dàn trang, dựng video |
+| 26410158 | Nguyễn Thị Tường Vy | Thành viên | Thiết kế & trình bày: sơ đồ, wireframe, trực quan EDA, theme dashboard, Chương 2 phần hệ thống, slide, dàn trang, dựng video |
 
-Kế hoạch 4 tuần (20/11 – 17/12/2026), chi tiết từng task: [docs/phan_cong.md](docs/phan_cong.md).
+Kế hoạch 4 tuần (20/11 – 17/12/2026), chi tiết từng task: [docs/phan_cong.md](docs/phan_cong.md). Phạm vi làm / không làm: cuối [docs/architecture.md](docs/architecture.md) (khớp bản đăng ký trên sheet lớp).
 
 ## Kiến trúc
 
@@ -46,7 +46,7 @@ Chi tiết: [docs/architecture.md](docs/architecture.md)
 │   ├── common/              # config, schema, spark session
 │   ├── ingestion/           # đưa PaySim lên HDFS/Hive
 │   ├── features/            # feature engineering (dùng chung batch & streaming)
-│   ├── models/              # LR, RF, XGBoost, Autoencoder, hybrid, registry
+│   ├── models/              # LR, RF, XGBoost, Autoencoder, registry
 │   ├── producer/            # Kafka producer phát lại PaySim
 │   ├── streaming/           # Spark Structured Streaming job + sinks
 │   └── dashboard/           # Streamlit app
@@ -55,7 +55,7 @@ Chi tiết: [docs/architecture.md](docs/architecture.md)
 ├── tests/                   # pytest
 ├── results/                 # hình EDA, kết quả thực nghiệm, benchmark (khác report/ = quyển báo cáo)
 ├── docs/                    # kiến trúc, data contract, phân công, cài đặt, biên bản họp, sơ đồ
-├── design/                  # mockup dashboard (Figma export)
+├── design/                  # wireframe dashboard
 ├── report/                  # quyển báo cáo (Word/LaTeX + PDF)
 ├── slides/                  # slide 25–30 trang
 └── video/                   # kịch bản + link video demo

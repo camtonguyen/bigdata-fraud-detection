@@ -12,9 +12,9 @@ LOCATION 'hdfs://namenode:9000/data/curated/transactions_raw';
 
 CREATE EXTERNAL TABLE IF NOT EXISTS fraud.predictions (
   tx_id STRING, step INT, type STRING, amount DOUBLE,
-  xgb_score DOUBLE, ae_score DOUBLE, hybrid_score DOUBLE,
+  ae_score DOUBLE, hybrid_score DOUBLE,
   is_fraud_pred INT, is_fraud_label INT,
-  event_time TIMESTAMP, processed_time TIMESTAMP
+  event_time TIMESTAMP, processed_time TIMESTAMP, kafka_ts TIMESTAMP
 )
 PARTITIONED BY (dt STRING)
 STORED AS PARQUET

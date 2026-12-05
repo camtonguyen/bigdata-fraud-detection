@@ -11,4 +11,5 @@ CURATED_PATH = f"{HDFS_URI}/data/curated"
 CHECKPOINT_PATH = f"{HDFS_URI}/checkpoints"
 
 MODEL_DIR = os.getenv("MODEL_DIR", "models/registry")
+MODEL_VERSION = os.getenv("MODEL_VERSION", "")  # ví dụ v001; bỏ trống = version mới nhất
 FRAUD_THRESHOLD = float(os.getenv("FRAUD_THRESHOLD", "0.5"))

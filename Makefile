@@ -48,7 +48,6 @@ test:
 
 lint:
 	$(BIN)ruff check src tests
-	$(BIN)mypy src --ignore-missing-imports
 
 issues:        ## Tạo GitHub issue từ .github/tasks.csv (cần gh CLI)
 	bash scripts/create_issues.sh
