@@ -3,5 +3,5 @@ import numpy as np
 
 
 def normalize_ae(err: np.ndarray, p99: float) -> np.ndarray:
-    """Đưa reconstruction error về [0, 1] theo phân vị 99 của tập train (giao dịch bình thường)."""
+    """Đưa reconstruction error về [0, 1] theo phân vị 99 trên giao dịch bình thường của đoạn train Autoencoder."""
     return np.clip(err / p99, 0.0, 1.0)
