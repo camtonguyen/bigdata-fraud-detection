@@ -35,7 +35,7 @@ Kế hoạch 4 tuần: **20/11/2026 – 17/12/2026**. Bản gốc có công th�
 | T13 | Baseline Logistic Regression & Random Forest (Spark MLlib) | Phúc | Tố: Review pipeline & cách đánh giá | T12 | 3 | 10/12 | `src/models/` |
 | T14 | XGBoost + tuning (scale_pos_weight, early stopping) | Tố | — | T12 | 3 | 10/12 | `src/models/` |
 | T15 | Deep Autoencoder: train trên giao dịch bình thường, ngưỡng reconstruction error | Tố | — | T12 | 2–3 | 10/12 | `src/models/` |
-| T16 | Lỗi tái tạo Autoencoder làm đặc trưng `ae_score` cho XGBoost (huấn luyện lại 1 lần), chọn ngưỡng theo PR-AUC | Tố | — | T14, T15 | 4 | 17/12 | `src/models/` |
+| T16 | Lỗi tái tạo Autoencoder (log1p) làm đặc trưng cho XGBoost (huấn luyện lại 1 lần), chọn ngưỡng theo PR-AUC | Tố | — | T14, T15 | 4 | 17/12 | `src/models/` |
 | T17 | Model registry & hàm score() dùng trong streaming (version v001, v002…) | Hoà | Tố: Export model đúng định dạng đã thống nhất | T16 | 4 | 17/12 | `src/models/` |
 | T18 | Kafka Producer: phát lại PaySim theo step, chỉnh tốc độ (tx/s) | Phúc | Hoà: Tạo topic, kiểm tra số partition | T02, T04 | 1–2 | 03/12 | `src/producer/` |
 | T19 | Spark Structured Streaming: đọc Kafka, parse, feature, chấm điểm (dùng model giả cho tới khi có model registry) | Hoà | Tố: Hướng dẫn tích hợp module features | T11, T18 | 3 | 10/12 | `src/streaming/` |
