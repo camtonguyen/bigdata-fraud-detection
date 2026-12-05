@@ -25,12 +25,12 @@ Streaming chỉ chấm điểm `TRANSFER` và `CASH_OUT` (xem `FRAUD_TYPES` tron
 
 ## 2. Message Kafka `fraud-alerts` (Streaming T20 → Dashboard T22)
 
-Topic `fraud-alerts`, 3 partition, key = `nameOrig`. Chỉ phát giao dịch có `hybrid_score >= threshold` (từ `threshold.json`). Value = toàn bộ trường của message 1, thêm các trường dưới đây; **không có trường nào khác ngoài contract** (muốn thêm thì sửa file này trước):
+Topic `fraud-alerts`, 3 partition, key = `nameOrig`. Chỉ phát giao dịch có `is_fraud_pred = 1`; ngưỡng chỉ áp dụng ở một chỗ là `score()`, sink không tự so ngưỡng. Value = toàn bộ trường của message 1, thêm các trường dưới đây; **không có trường nào khác ngoài contract** (muốn thêm thì sửa file này trước):
 
 | Trường | Kiểu | Ghi chú |
 |---|---|---|
-| `ae_score` | float | lỗi tái tạo của Autoencoder, chuẩn hóa theo `ae_p99` (mục 4); cũng là đặc trưng đầu vào của XGBoost |
-| `hybrid_score` | float | xác suất gian lận của XGBoost đã dùng `ae_score` làm đặc trưng (tên `hybrid_score` giữ nguyên để không đổi DDL, sink, dashboard) |
+| `ae_score` | float | lỗi tái tạo của Autoencoder, chuẩn hóa theo `ae_p99` (mục 4); chỉ để hiển thị, XGBoost dùng `ae_log_error` |
+| `hybrid_score` | float | xác suất gian lận của XGBoost đã dùng lỗi tái tạo làm đặc trưng (tên `hybrid_score` giữ nguyên để không đổi DDL, sink, dashboard) |
 | `is_fraud_pred` | int | `hybrid_score >= threshold` |
 | `reason` | string | luôn là `high_hybrid_score` (chưa có quy tắc lý do khác) |
 | `processed_time` | string (ts) | lúc Spark chấm điểm xong. `event_time` là thời gian mô phỏng nên T26 đo latency = `processed_time` − timestamp Kafka (cột `timestamp` khi đọc từ Kafka), không dùng `event_time` |
@@ -60,19 +60,20 @@ Database `fraud`, external Parquet trên HDFS `/data/curated/<bảng>`. Cách á
 ```
 models/registry/<version>/
   feature_cols.json     # danh sách cột đặc trưng theo đúng thứ tự FEATURE_COLS (src/features)
-  xgb/                  # SparkXGBClassifierModel.save(); đặc trưng gồm cả cột ae_score
+  xgb/                  # SparkXGBClassifierModel.save(); đặc trưng = feature_cols + ae_log_error
   autoencoder.keras
   scaler.json           # {"mean": [...], "std": [...]} theo thứ tự feature_cols
   threshold.json        # {"ae_p99": 0.05, "threshold": 0.6}
 ```
 
 - `<version>` zero-pad 3 chữ số: `v001`, `v002`… (để sắp xếp chuỗi đúng thứ tự). `MODEL_DIR` trỏ tới thư mục `registry`; `MODEL_VERSION` (config/`.env.example`) chọn version, bỏ trống thì `score()` lấy version mới nhất.
-- Mô hình cuối là XGBoost nhận thêm đặc trưng `ae_score = min(ae_error / ae_p99, 1)`; không có công thức trộn điểm. `threshold` thay `FRAUD_THRESHOLD` mặc định trong `src/common/config.py`.
+- Mô hình cuối là XGBoost nhận thêm đặc trưng `ae_log_error = log1p(ae_error)` (lỗi gốc, không cắt, để giữ độ lớn); không có công thức trộn điểm. `ae_score = min(ae_error / ae_p99, 1)` chỉ để hiển thị.
+- Chia theo `step`: test là phần cuối; phần train chia tiếp, đoạn đầu (một nửa số `step`) huấn luyện Autoencoder trên giao dịch bình thường, đoạn sau huấn luyện XGBoost, để lỗi tái tạo mà XGBoost thấy là out-of-sample như trên test. XGBoost không dùng AE (để so sánh) học trên cùng đoạn sau. `threshold` thay `FRAUD_THRESHOLD` mặc định trong `src/common/config.py`.
 - Hàm dùng chung: `src.models.registry.score(df) -> df` nhận df đã qua `build_features`, thêm `ae_score`, `hybrid_score`, `is_fraud_pred`. Cho tới khi có model thật, T19 dùng bản giả trả điểm cố định/ngẫu nhiên cùng chữ ký.
 
 ## 5. File kết quả cho dashboard
 
-`results/experiments/metrics.json` (T25), `model` ∈ `LR, RF, XGBoost, Autoencoder, Hybrid` (Hybrid = XGBoost dùng thêm `ae_score`):
+`results/experiments/metrics.json` (T25), `model` ∈ `LR, RF, XGBoost, Autoencoder, Hybrid` (Hybrid = XGBoost dùng thêm `ae_log_error`), thêm `Rule_isFlaggedFraud` cho luật cũ `isFlaggedFraud`:
 ```json
 [{"model": "XGBoost", "pr_auc": 0.85, "roc_auc": 0.99, "precision": 0.9, "recall": 0.8, "f1": 0.85}]
 ```
@@ -82,3 +83,5 @@ models/registry/<version>/
 rate_tx_per_s,throughput,p50_latency_ms,p95_latency_ms
 100,98.5,420,910
 ```
+
+`throughput` (giao dịch/giây) = tổng `numInputRows` trong `StreamingQueryProgress` của query ghi `predictions` (mọi message đọc từ Kafka, kể cả loại bị lọc) chia thời gian đo. Không đếm từ bảng `predictions`.

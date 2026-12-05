@@ -1,4 +1,4 @@
-"""T16 (Tố) — Autoencoder → đặc trưng `ae_score` cho XGBoost (không trộn điểm bằng trọng số)."""
+"""T16 (Tố) — Autoencoder → XGBoost: đặc trưng là log1p(ae_error); `ae_score` chỉ để hiển thị."""
 import numpy as np
 
 

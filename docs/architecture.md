@@ -6,13 +6,13 @@
 |---|---|---|
 | Nguồn | PaySim CSV + Producer Python | Phát lại giao dịch theo `step`, chỉnh tốc độ |
 | Truyền tải | Apache Kafka (`transactions`, `fraud-alerts`) | Hàng đợi bền vững, phân partition theo `nameOrig` |
-| Xử lý | Spark Structured Streaming | Parse JSON, watermark, feature online, chấm điểm |
-| Mô hình | XGBoost + Deep Autoencoder | Autoencoder học trên giao dịch bình thường, lỗi tái tạo là đặc trưng bổ sung cho XGBoost |
+| Xử lý | Spark Structured Streaming | Parse JSON, feature online (theo từng giao dịch), chấm điểm |
+| Mô hình | XGBoost + Deep Autoencoder | Autoencoder học trên giao dịch bình thường, lỗi tái tạo (`log1p`) là đặc trưng bổ sung cho XGBoost |
 | Lưu trữ | HDFS + Hive (Parquet, partition `dt`) | Lưu raw, predictions, alerts. Hive = Hive support của Spark (metastore Derby nhúng), bảng external trỏ vào Parquet trên HDFS |
 | Hiển thị | Streamlit | Cảnh báo real-time, so sánh mô hình, hiệu năng |
 
 ## Luồng batch (huấn luyện)
-HDFS raw → Spark (features, split theo step) → LR / RF / XGB / AE → XGB + `ae_score` → models/registry
+HDFS raw → Spark (features, split theo step) → LR / RF / XGB / AE → XGB + `ae_log_error` → models/registry
 
 ## Luồng streaming (suy luận)
 Producer → Kafka → Spark Streaming → (Hive predictions, Kafka fraud-alerts) → Dashboard
@@ -31,7 +31,7 @@ PaySim CSV ──► Producer ──► Kafka [transactions] ──► Spark Str
                                           ▼                           ▼
                         HDFS/Hive Parquet (predictions)     Kafka [fraud-alerts] ──► Streamlit
                         HDFS/Hive Parquet (fraud_alerts)
-Batch: HDFS raw ──► Spark (build_features, split theo step) ──► LR/RF/XGB/AE ──► models/registry/<version>/
+Batch: HDFS raw ──► Spark (build_features, split theo step) ──► LR/RF/XGB/AE ──► XGB + ae_log_error ──► models/registry/<version>/
 ```
 
 ## Ánh xạ mảng ↔ thư mục ↔ contract

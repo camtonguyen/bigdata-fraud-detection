@@ -17,7 +17,7 @@ def main() -> None:
     spark = get_spark("fraud-train")
     df = build_features(spark.read.parquet(f"{CURATED_PATH}/transactions_raw"))
     train, test = time_split(df)
-    # TODO: baseline -> xgb_model -> autoencoder -> huấn luyện lại xgb_model với cột ae_score
+    # TODO: baseline -> xgb_model -> autoencoder -> huấn luyện lại xgb_model với cột ae_log_error (AE học đoạn step đầu, XGBoost đoạn sau)
     print("train:", train.count(), "test:", test.count())
 
 
