@@ -17,7 +17,7 @@ from src.common.schema import PAYSIM_SCHEMA
 from src.common.spark import get_spark
 from src.features.build_features import build_features
 from src.models.registry import score
-from src.streaming.sinks import write_alerts, write_predictions
+from src.streaming.sinks import start_sink
 
 # Tạo schema mới, không dùng PAYSIM_SCHEMA.add(): add() sửa luôn schema dùng chung của batch.
 TX_SCHEMA = StructType(PAYSIM_SCHEMA.fields + [
@@ -50,6 +50,7 @@ def score_stream(tx: DataFrame, dummy: bool) -> DataFrame:
 
 def main() -> None:
     spark = get_spark("fraud-stream")
+    spark.conf.set("spark.sql.session.timeZone", "UTC")  # contract: thời gian UTC
     raw = (spark.readStream.format("kafka")
            .option("kafka.bootstrap.servers", KAFKA_BOOTSTRAP)
            .option("subscribe", TOPIC_TX)
@@ -61,9 +62,7 @@ def main() -> None:
     print(f"[fraud-stream] score mode: {'dummy' if dummy else 'model'}")
     scored = score_stream(parse_transactions(raw), dummy=dummy)
 
-    write_predictions(scored)
-    write_alerts(scored)
-    spark.streams.awaitAnyTermination()
+    start_sink(scored).awaitTermination()
 
 
 if __name__ == "__main__":
