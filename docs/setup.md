@@ -28,6 +28,7 @@ Hoặc chỉ ghi đè một lần: `make setup PY=python3.11`. Người dùng py
 | `No matching distribution found for tensorflow` | `python3` mặc định là 3.13+. `brew install python@3.12` rồi `make setup` |
 | `libomp.dylib could not be loaded` (xgboost) | `brew install libomp` |
 | `Unable to locate a Java Runtime` | `brew install openjdk@11`, đặt `JAVA_HOME` (xem trên) |
+| Cảnh báo `platform (linux/amd64) does not match` khi `make up` | Bình thường trên Mac Apple Silicon: image Hadoop (bde2020) chỉ có amd64 nên chạy qua giả lập, khởi động chậm hơn 1–2 phút |
 | `PYTHON_VERSION_MISMATCH` (Spark) | worker dùng Python khác driver: chạy qua `make test`, hoặc `export PYSPARK_PYTHON=$PWD/.venv/bin/python` |
 
 ## Không muốn cài Python/Java trên máy (tùy chọn, Docker)
