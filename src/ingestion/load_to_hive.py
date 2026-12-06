@@ -3,12 +3,17 @@ from src.common.config import CURATED_PATH, RAW_PATH
 from src.common.schema import PAYSIM_SCHEMA
 from src.common.spark import get_spark
 
+PAYSIM_ROWS = 6_362_620  # số dòng của PaySim (ealaxi/paysim1)
+
 
 def main() -> None:
     spark = get_spark("paysim-ingestion")
-    df = spark.read.csv(RAW_PATH, header=True, schema=PAYSIM_SCHEMA)
-    df.write.mode("overwrite").parquet(f"{CURATED_PATH}/transactions_raw")
-    print("rows:", df.count())
+    out = f"{CURATED_PATH}/transactions_raw"
+    spark.read.csv(RAW_PATH, header=True, schema=PAYSIM_SCHEMA).write.mode("overwrite").parquet(out)
+    rows = spark.read.parquet(out).count()  # đếm lại file đã ghi, không đếm CSV
+    print("rows:", rows)
+    if rows != PAYSIM_ROWS:
+        raise SystemExit(f"Sai số dòng: có {rows}, cần {PAYSIM_ROWS} (thiếu file hoặc file lỗi?)")
 
 
 if __name__ == "__main__":
