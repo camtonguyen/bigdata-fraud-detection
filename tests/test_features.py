@@ -7,7 +7,7 @@ import pytest
 pyspark = pytest.importorskip("pyspark")
 from pyspark.sql import SparkSession
 
-from src.features.build_features import build_features
+from src.features.build_features import FEATURE_COLS, build_features
 
 
 @pytest.fixture(scope="module")
@@ -30,3 +30,16 @@ def test_filters_and_error_balance(spark):
     assert len(out) == 1
     assert out[0]["errorBalanceOrig"] == 0.0
     assert out[0]["errorBalanceDest"] == 100.0
+
+
+def test_feature_cols_and_derived_values(spark):
+    cols = ["step", "type", "amount", "nameOrig", "oldbalanceOrg", "newbalanceOrig",
+            "nameDest", "oldbalanceDest", "newbalanceDest", "isFraud", "isFlaggedFraud"]
+    rows = [(25, "CASH_OUT", 50.0, "C1", 100.0, 50.0, "C2", 10.0, 60.0, 0, 0),
+            (26, "TRANSFER", 20.0, "C3", 20.0, 0.0, "C4", 0.0, 20.0, 0, 0),
+            (3, "CASH_IN", 5.0, "C5", 0.0, 5.0, "C6", 0.0, 0.0, 0, 0)]
+    out = {r["nameOrig"]: r for r in build_features(spark.createDataFrame(rows, cols)).collect()}
+    assert set(out) == {"C1", "C3"}  # CASH_IN bị loại
+    assert all(c in out["C1"].asDict() for c in FEATURE_COLS)
+    assert out["C1"]["hour_of_day"] == 1 and out["C3"]["hour_of_day"] == 2  # step % 24
+    assert out["C1"]["is_transfer"] == 0 and out["C3"]["is_transfer"] == 1
