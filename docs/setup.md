@@ -30,6 +30,14 @@ Hoặc chỉ ghi đè một lần: `make setup PY=python3.11`. Người dùng py
 | `Unable to locate a Java Runtime` | `brew install openjdk@11`, đặt `JAVA_HOME` (xem trên) |
 | `PYTHON_VERSION_MISMATCH` (Spark) | worker dùng Python khác driver: chạy qua `make test`, hoặc `export PYSPARK_PYTHON=$PWD/.venv/bin/python` |
 
+## Windows
+
+Chạy trong WSL2 (Ubuntu); Makefile và script viết cho Linux/macOS nên không chạy trực tiếp bằng PowerShell hay Git Bash.
+
+- Docker Desktop: bật WSL integration cho Ubuntu. Clone repo trong thư mục của WSL (vd `~/code`), không đặt ở `/mnt/c/...` vì rất chậm.
+- Trong Ubuntu: `sudo apt install make python3-venv openjdk-11-jdk`, rồi làm như phần đầu trang.
+- Nếu vẫn dùng Git Bash: chưa có `make`, và Git Bash tự đổi đường dẫn bắt đầu bằng `/` khi gọi `docker compose exec` (lỗi `No FileSystem for scheme "C"`), nên phải `export MSYS_NO_PATHCONV=1` trước.
+
 ## Không muốn cài Python/Java trên máy (tùy chọn, Docker)
 
 Image `fraud-spark` đã có pyspark, xgboost, tensorflow và Java, repo được mount ở `/opt/app`. `make train` và `make stream` vốn đã chạy trong container. Chạy test trong container:
