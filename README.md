@@ -16,6 +16,9 @@ chấm điểm gian lận cho từng giao dịch và cảnh báo trên dashboard
 
 Kế hoạch 4 tuần (20/11 – 17/12/2026), chi tiết từng task: [docs/phan_cong.md](docs/phan_cong.md). Phạm vi làm / không làm: cuối [docs/architecture.md](docs/architecture.md) (khớp bản đăng ký trên sheet lớp).
 
+Tiến độ theo task: [GitHub Projects board](https://github.com/users/hdphuc201/projects/4)
+(issue #N = task TN; PR ghi `Closes #N` để thẻ tự sang Hoàn thành).
+
 ## Kiến trúc
 
 ```
