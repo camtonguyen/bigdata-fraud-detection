@@ -7,7 +7,8 @@ PY ?= $(firstword $(foreach v,3.12 3.11 3.10,$(shell command -v python$(v))))
 BIN = $(if $(wildcard .venv/bin/python),.venv/bin/)
 
 COMPOSE = docker compose -f infra/docker-compose.yml
-SPARK_SUBMIT = $(COMPOSE) exec -u root -e PYTHONPATH=/opt/app spark-master spark-submit \
+# Job chạy trong container nên Kafka là kafka:29092 (localhost:9092 chỉ dùng được từ máy host)
+SPARK_SUBMIT = $(COMPOSE) exec -u root -e PYTHONPATH=/opt/app -e KAFKA_BOOTSTRAP=kafka:29092 spark-master spark-submit \
 	--conf spark.executorEnv.PYTHONPATH=/opt/app --conf spark.jars.ivy=/tmp/.ivy2 \
 	--packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.0
 
