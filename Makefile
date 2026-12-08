@@ -19,9 +19,11 @@ up:            ## Khởi động hạ tầng
 down:
 	$(COMPOSE) down
 
-data:          ## Tải PaySim và đưa lên HDFS
+data:          ## Tải PaySim, đưa lên HDFS, chuyển sang Parquet (transactions_raw)
 	bash scripts/download_data.sh
 	bash scripts/init_hdfs.sh
+	$(COMPOSE) exec -u root -e PYTHONPATH=/opt/app spark-master spark-submit \
+		--conf spark.executorEnv.PYTHONPATH=/opt/app /opt/app/src/ingestion/load_to_hive.py
 
 topics:        ## Tạo topic Kafka
 	bash scripts/create_topics.sh
