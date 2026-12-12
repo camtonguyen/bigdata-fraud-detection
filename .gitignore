@@ -25,3 +25,4 @@ video/*.mp4
 
 Makefile.local
 models/ae_out/
+models/xgb_out/
