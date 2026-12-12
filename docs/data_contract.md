@@ -60,7 +60,8 @@ Database `fraud`, external Parquet trên HDFS `/data/curated/<bảng>`. Cách á
 ```
 models/registry/<version>/
   feature_cols.json     # danh sách cột đặc trưng theo đúng thứ tự FEATURE_COLS (src/features)
-  xgb/                  # SparkXGBClassifierModel.save(); đặc trưng = feature_cols + ae_log_error
+  xgb/                  # PipelineModel.save() ([VectorAssembler, SparkXGBClassifierModel]); nạp bằng PipelineModel.load,
+                        # nhận thẳng các cột feature_cols + ae_log_error (không cần gom vector trước)
   autoencoder.keras
   scaler.json           # {"mean": [...], "std": [...]} theo thứ tự feature_cols
                         # mean/std của dữ liệu SAU signed log (xem bên dưới), không phải số thô
