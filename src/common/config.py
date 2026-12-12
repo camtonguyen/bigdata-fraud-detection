@@ -16,6 +16,5 @@ CHECKPOINT_PATH = f"{HDFS_URI}/checkpoints"
 
 MODEL_DIR = os.getenv("MODEL_DIR") or str(ROOT / "models" / "registry")
 MODEL_VERSION = os.getenv("MODEL_VERSION", "")  # ví dụ v001; bỏ trống = version mới nhất
-FRAUD_THRESHOLD = float(os.getenv("FRAUD_THRESHOLD", "0.5"))
 # Chấm điểm trong streaming: auto (có model trong registry thì dùng, không thì điểm giả) | dummy | model
 SCORE_MODE = os.getenv("SCORE_MODE", "auto")
