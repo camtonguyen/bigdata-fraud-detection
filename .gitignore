@@ -24,4 +24,5 @@ video/*.mp4
 .claude/
 
 Makefile.local
+models/ae_out/
 models/xgb_out/
