@@ -28,7 +28,17 @@ Hoặc chỉ ghi đè một lần: `make setup PY=python3.11`. Người dùng py
 | `No matching distribution found for tensorflow` | `python3` mặc định là 3.13+. `brew install python@3.12` rồi `make setup` |
 | `libomp.dylib could not be loaded` (xgboost) | `brew install libomp` |
 | `Unable to locate a Java Runtime` | `brew install openjdk@11`, đặt `JAVA_HOME` (xem trên) |
+| Cảnh báo `platform (linux/amd64) does not match` khi `make up` | Bình thường trên Mac Apple Silicon: image Hadoop (bde2020) chỉ có amd64 nên chạy qua giả lập, khởi động chậm hơn 1–2 phút |
+| `make up` xong nhưng HDFS có 0 datanode, log datanode báo `hostname cannot be resolved` | Docker engine trong WSL2/Linux không tra ngược IP ra tên container. `infra/hadoop/hadoop.env` đã tắt kiểm tra này (`dfs.namenode.datanode.registration.ip-hostname-check=false`); nếu vẫn gặp, chạy `make down` rồi `docker volume rm infra_namenode infra_datanode` và `make up` lại |
 | `PYTHON_VERSION_MISMATCH` (Spark) | worker dùng Python khác driver: chạy qua `make test`, hoặc `export PYSPARK_PYTHON=$PWD/.venv/bin/python` |
+
+## Windows
+
+Chạy trong WSL2 (Ubuntu); Makefile và script viết cho Linux/macOS nên không chạy trực tiếp bằng PowerShell hay Git Bash.
+
+- Docker Desktop: bật WSL integration cho Ubuntu. Clone repo trong thư mục của WSL (vd `~/code`), không đặt ở `/mnt/c/...` vì rất chậm.
+- Trong Ubuntu: `sudo apt install make python3-venv openjdk-11-jdk`, rồi làm như phần đầu trang.
+- Nếu vẫn dùng Git Bash: chưa có `make`, và Git Bash tự đổi đường dẫn bắt đầu bằng `/` khi gọi `docker compose exec` (lỗi `No FileSystem for scheme "C"`), nên phải `export MSYS_NO_PATHCONV=1` trước.
 
 ## Không muốn cài Python/Java trên máy (tùy chọn, Docker)
 
