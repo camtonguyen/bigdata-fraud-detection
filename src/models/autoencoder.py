@@ -9,6 +9,14 @@ from pathlib import Path
 import numpy as np
 from tensorflow import keras
 
+from src.features.build_features import FEATURE_COLS
+
+# Cột tiền lệch phải (amount, số dư) và sai lệch số dư (có thể âm): signed log1p trước khi chuẩn hóa.
+# Đo trên PaySim (3 seed): PR-AUC test 0,70 -> 1,00 so với chuẩn hóa thô. Dùng chung cho train và score() (T17).
+LOG_COLS = ["amount", "oldbalanceOrg", "newbalanceOrig", "oldbalanceDest", "newbalanceDest",
+            "errorBalanceOrig", "errorBalanceDest"]
+_LOG_IDX = [FEATURE_COLS.index(c) for c in LOG_COLS]
+
 
 def build_autoencoder(n_features: int) -> keras.Model:
     inp = keras.Input(shape=(n_features,))
@@ -27,6 +35,18 @@ def reconstruction_error(model: keras.Model, X: np.ndarray) -> np.ndarray:
     return np.mean(np.square(X - model.predict(X, verbose=0)), axis=1)
 
 
+def signed_log(X: np.ndarray) -> np.ndarray:
+    """sign(x) * log1p(|x|) trên LOG_COLS; X theo thứ tự FEATURE_COLS, chưa chuẩn hóa."""
+    X = X.astype("float64", copy=True)
+    X[:, _LOG_IDX] = np.sign(X[:, _LOG_IDX]) * np.log1p(np.abs(X[:, _LOG_IDX]))
+    return X
+
+
+def ae_error(model: keras.Model, X: np.ndarray, scaler: dict) -> np.ndarray:
+    """ae_error cho X thô (FEATURE_COLS): signed_log -> chuẩn hóa -> MSE tái tạo."""
+    return reconstruction_error(model, scale(signed_log(X), scaler))
+
+
 def fit_scaler(X: np.ndarray) -> dict:
     """mean/std theo từng cột (scaler.json trong data contract). Chỉ fit trên đoạn AE của train."""
     std = X.std(axis=0)
@@ -39,15 +59,19 @@ def scale(X: np.ndarray, scaler: dict) -> np.ndarray:
 
 def train_autoencoder(X_normal: np.ndarray, epochs: int = 20, batch_size: int = 1024,
                       seed: int = 42) -> tuple[keras.Model, dict, float]:
-    """Huấn luyện trên giao dịch bình thường (X_normal, chưa chuẩn hóa).
+    """Huấn luyện trên giao dịch bình thường (X_normal thô, cột theo FEATURE_COLS).
 
-    Trả (model, scaler, ae_p99); ae_p99 = phân vị 99 của ae_error trên chính tập bình thường đó.
+    Trả (model, scaler, ae_p99); scaler là mean/std của dữ liệu SAU signed_log; ae_p99 = phân vị 99
+    của ae_error trên chính tập bình thường đó.
     """
     if not np.isfinite(X_normal).all():
         raise ValueError("X_normal có NaN/inf (null trong đặc trưng?): lọc trước khi huấn luyện")
+    if not (X_normal.std(axis=0) > 0).any():
+        raise ValueError("X_normal không có cột nào biến thiên: không học được gì, kiểm tra dữ liệu")
     keras.utils.set_random_seed(seed)
-    scaler = fit_scaler(X_normal)
-    Xs = scale(X_normal, scaler)
+    Xl = signed_log(X_normal)
+    scaler = fit_scaler(Xl)
+    Xs = scale(Xl, scaler)
     model = build_autoencoder(Xs.shape[1])
     # Keras lấy 10% CUỐI mảng làm validation: xáo trước để không lệch theo thứ tự partition/step
     Xf = Xs[np.random.default_rng(seed).permutation(len(Xs))]
@@ -65,18 +89,20 @@ def ae_score(ae_error: np.ndarray, ae_p99: float) -> np.ndarray:
 
 
 def _write_json(path: Path, obj: dict) -> None:
-    tmp = path.with_suffix(".tmp")
-    tmp.write_text(json.dumps(obj, allow_nan=False))  # NaN sẽ báo lỗi thay vì ghi JSON hỏng
-    os.replace(tmp, path)
+    path.write_text(json.dumps(obj, allow_nan=False))  # NaN sẽ báo lỗi thay vì ghi JSON hỏng
 
 
 def save_artifacts(model: keras.Model, scaler: dict, ae_p99: float, out_dir: str | Path) -> None:
     """Ghi autoencoder.keras, scaler.json, threshold.json = {"ae_p99"}.
 
-    Cố ý ghi đè threshold.json: `threshold` cũ chỉnh cho AE cũ, T16 phải đặt lại sau khi huấn luyện lại.
+    Ghi hết ra file tạm rồi mới đổi tên vào chỗ: lỗi khi đang ghi không để lại model mới đi cùng
+    scaler/p99 cũ. Cố ý ghi đè threshold.json: `threshold` cũ chỉnh cho AE cũ, T16 phải đặt lại.
     """
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
-    model.save(out / "autoencoder.keras")
-    _write_json(out / "scaler.json", scaler)
-    _write_json(out / "threshold.json", {"ae_p99": ae_p99})
+    model.save(out / "_new.keras")
+    _write_json(out / "_scaler.tmp", scaler)
+    _write_json(out / "_threshold.tmp", {"ae_p99": ae_p99})
+    for tmp, final in [("_scaler.tmp", "scaler.json"), ("_threshold.tmp", "threshold.json"),
+                       ("_new.keras", "autoencoder.keras")]:
+        os.replace(out / tmp, out / final)

@@ -14,7 +14,10 @@ def main() -> None:
     df = build_features(spark.read.parquet(f"{CURATED_PATH}/transactions_raw"))
     sp = split_by_step(df)
     # sp.ae đã lọc giao dịch bình thường; ponytail: toPandas cả đoạn AE (~1,7 triệu dòng x 9 cột), lấy mẫu nếu thiếu RAM
-    X = sp.ae.select(FEATURE_COLS).dropna().toPandas().to_numpy(dtype="float64")
+    pdf = sp.ae.select(FEATURE_COLS).toPandas()
+    X = pdf.dropna().to_numpy(dtype="float64")
+    print(f"AE: bỏ {len(pdf) - len(X)} dòng có null trên {len(pdf)} dòng")
+    del pdf
     model, scaler, ae_p99 = train_autoencoder(X)
     out = ROOT / "models" / "ae_out"  # T16 chép vào models/registry/<version>/
     save_artifacts(model, scaler, ae_p99, out)
