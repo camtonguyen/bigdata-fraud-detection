@@ -63,14 +63,16 @@ def write_batch(batch: DataFrame, batch_id: int, curated_path: str = CURATED_PAT
         predictions_frame(batch).write.mode("append").partitionBy("dt").parquet(
             f"{curated_path}/predictions")
         alerts = alerts_only(batch).persist()
-        if alerts.take(1):
-            fraud_alerts_frame(alerts).write.mode("append").partitionBy("dt").parquet(
-                f"{curated_path}/fraud_alerts")
-            if kafka_bootstrap:
-                (alert_messages(alerts).write.format("kafka")
-                 .option("kafka.bootstrap.servers", kafka_bootstrap)
-                 .option("topic", topic).save())
-        alerts.unpersist()
+        try:
+            if alerts.take(1):
+                fraud_alerts_frame(alerts).write.mode("append").partitionBy("dt").parquet(
+                    f"{curated_path}/fraud_alerts")
+                if kafka_bootstrap:
+                    (alert_messages(alerts).write.format("kafka")
+                     .option("kafka.bootstrap.servers", kafka_bootstrap)
+                     .option("topic", topic).save())
+        finally:
+            alerts.unpersist()
     finally:
         batch.unpersist()
 
