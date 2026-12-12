@@ -30,7 +30,7 @@ Hệ thống dùng HDFS (một NameNode, một DataNode trong Docker Compose, h�
 
 Apache Hive là kho dữ liệu xây dựng trên Hadoop, cho phép truy vấn dữ liệu trên HDFS bằng ngôn ngữ HiveQL gần với SQL [7]. Thành phần quan trọng nhất của Hive là metastore, nơi lưu lược đồ bảng (tên cột, kiểu dữ liệu, định dạng lưu trữ, vị trí trên HDFS, danh sách phân vùng). Nhờ metastore, cùng một thư mục tệp trên HDFS có thể được xem như một bảng quan hệ. Hive hỗ trợ bảng ngoài (external table), trong đó Hive chỉ quản lý lược đồ còn dữ liệu do công cụ khác ghi; xóa bảng ngoài không xóa dữ liệu. Phân vùng (partition) chia bảng thành thư mục con theo giá trị một cột, ví dụ theo ngày, để truy vấn chỉ đọc phần dữ liệu cần thiết.
 
-Hive làm việc tốt với các định dạng lưu trữ dạng cột như Parquet. Parquet lưu dữ liệu theo từng cột kèm thống kê, nén tốt và cho phép chỉ đọc các cột được truy vấn, nên phù hợp với phân tích trên bảng nhiều dòng [12]. Spark SQL có thể dùng trực tiếp metastore của Hive và đọc ghi các bảng Hive [9].
+Hive làm việc tốt với các định dạng lưu trữ dạng cột như Parquet. Parquet lưu dữ liệu theo từng cột kèm thống kê, nén tốt và cho phép chỉ đọc các cột được truy vấn, nên phù hợp với phân tích trên bảng nhiều dòng [12]. Spark SQL có thể dùng trực tiếp metastore của Hive và đọc ghi các bảng Hive [14].
 
 Trong đề tài, nhóm dùng Hive support có sẵn của Spark (metastore Derby nhúng) thay vì dựng một dịch vụ Hive riêng, để hạ tầng gọn hơn. Ba bảng ngoài `fraud.transactions_raw`, `fraud.predictions` và `fraud.fraud_alerts` trỏ vào các thư mục Parquet trên HDFS; hai bảng sau phân vùng theo cột `dt` (ngày của giao dịch). Lệnh `MSCK REPAIR TABLE` được dùng để đăng ký các phân vùng mới do luồng streaming ghi ra.
 
