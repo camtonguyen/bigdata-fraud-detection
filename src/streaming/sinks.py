@@ -24,7 +24,7 @@ TX_FIELDS = ["tx_id", "event_time", "step", "type", "amount", "nameOrig", "oldba
              "isFlaggedFraud"]
 ALERT_FIELDS = TX_FIELDS + ["ae_score", "hybrid_score", "is_fraud_pred", "reason", "processed_time"]
 ALERT_REASON = "high_hybrid_score"
-TS_FORMAT = "yyyy-MM-dd'T'HH:mm:ss.SSSXXX"  # ISO-8601, session time zone UTC → hậu tố Z
+TS_FORMAT = "yyyy-MM-dd'T'HH:mm:ssXXX"  # ISO-8601, session time zone UTC → hậu tố Z
 
 
 def _dt(df: DataFrame) -> DataFrame:
@@ -60,19 +60,16 @@ def write_batch(batch: DataFrame, batch_id: int, curated_path: str = CURATED_PAT
                 kafka_bootstrap: str | None = KAFKA_BOOTSTRAP, topic: str = TOPIC_ALERTS) -> None:
     batch.persist()
     try:
-        predictions_frame(batch).write.mode("append").partitionBy("dt").parquet(
+        predictions_frame(batch).coalesce(1).write.mode("append").partitionBy("dt").parquet(
             f"{curated_path}/predictions")
-        alerts = alerts_only(batch).persist()
-        try:
-            if alerts.take(1):
-                fraud_alerts_frame(alerts).write.mode("append").partitionBy("dt").parquet(
-                    f"{curated_path}/fraud_alerts")
-                if kafka_bootstrap:
-                    (alert_messages(alerts).write.format("kafka")
-                     .option("kafka.bootstrap.servers", kafka_bootstrap)
-                     .option("topic", topic).save())
-        finally:
-            alerts.unpersist()
+        alerts = alerts_only(batch)  # batch đã persist, lọc lại rẻ nên không persist thêm
+        if alerts.take(1):
+            fraud_alerts_frame(alerts).coalesce(1).write.mode("append").partitionBy("dt").parquet(
+                f"{curated_path}/fraud_alerts")
+            if kafka_bootstrap:
+                (alert_messages(alerts).write.format("kafka")
+                 .option("kafka.bootstrap.servers", kafka_bootstrap)
+                 .option("topic", topic).save())
     finally:
         batch.unpersist()
 
