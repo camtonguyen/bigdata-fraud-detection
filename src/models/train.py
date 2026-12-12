@@ -15,12 +15,12 @@ def main() -> None:
     spark = get_spark("fraud-train")
     df = build_features(spark.read.parquet(f"{CURATED_PATH}/transactions_raw")).cache()
     sp = split_by_step(df)
-    # sp.ae đã lọc giao dịch bình thường; ponytail: toPandas cả đoạn AE (~1 triệu dòng x 9 cột), lấy mẫu nếu thiếu RAM
+    # sp.ae đã lọc giao dịch bình thường; ponytail: toPandas cả đoạn AE (~1,7 triệu dòng x 9 cột), lấy mẫu nếu thiếu RAM
     X = sp.ae.select(FEATURE_COLS).toPandas().to_numpy(dtype="float64")
     model, scaler, ae_p99 = train_autoencoder(X)
     out = Path(MODEL_DIR).parent / "ae_out"  # T16 chép vào models/registry/<version>/
     save_artifacts(model, scaler, ae_p99, out)
-    print(f"AE: {len(X)} dòng, ae_p99={ae_p99:.4f}, lưu ở {out}")
+    print(f"AE: {len(X)} dòng, ae_p99={ae_p99:.3g}, lưu ở {out}")
     # TODO T14/T16: baseline -> xgb_model -> huấn luyện lại với ae_log_error (XGBoost học sp.xgb_fit, threshold trên sp.val)
 
 
