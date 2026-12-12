@@ -1,8 +1,9 @@
 import json
 
-import numpy as np
 import pytest
 
+# CI chỉ cài pyspark/pytest/ruff: thiếu numpy hoặc tensorflow thì bỏ qua, chạy đầy đủ ở local (make test)
+np = pytest.importorskip("numpy")
 pytest.importorskip("tensorflow")
 from src.models.autoencoder import (
     _write_json,
