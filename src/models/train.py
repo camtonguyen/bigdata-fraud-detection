@@ -10,7 +10,7 @@ from src.models.sampling import split_by_step
 
 def main() -> None:
     spark = get_spark("fraud-train")
-    df = build_features(spark.read.parquet(f"{CURATED_PATH}/transactions_raw"))
+    df = build_features(spark.read.parquet(f"{CURATED_PATH}/transactions_raw")).cache()
     sp = split_by_step(df)
     # TODO: baseline -> xgb_model -> autoencoder -> huấn luyện lại xgb_model với cột ae_log_error (AE học sp.ae, XGBoost học sp.xgb_fit, chọn threshold trên sp.val)
     print({name: part.count() for name, part in sp._asdict().items()})

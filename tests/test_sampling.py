@@ -16,9 +16,11 @@ def test_step_cutoffs_order_and_sizes():
     assert (ae_end, fit_end, train_end) == (40, 72, 80)  # 40 AE + 32 fit + 8 val; test 81..100
 
 
-def test_step_cutoffs_too_few_steps():
+@pytest.mark.parametrize("steps,ratio", [([1, 2, 3], 0.8), (list(range(10)), 0.1),
+                                         (list(range(10)), 1.0)])
+def test_step_cutoffs_rejects_bad_input(steps, ratio):
     with pytest.raises(ValueError):
-        step_cutoffs([1, 2, 3])
+        step_cutoffs(steps, ratio)
 
 
 def _df(spark):  # noqa: F811
@@ -32,7 +34,8 @@ def test_split_by_step_no_overlap_and_time_order(spark):  # noqa: F811
     bounds = [(p.agg({"step": "min"}).first()[0], p.agg({"step": "max"}).first()[0])
               for p in sp]
     assert bounds == [(1, 40), (41, 72), (73, 80), (81, 100)]
-    assert sum(p.count() for p in sp) == 2100
+    assert sp.ae.filter("isFraud = 1").count() == 0  # AE chỉ học giao dịch bình thường
+    assert sum(p.count() for p in sp) == 2100 - 40
 
 
 def test_undersample_keeps_all_fraud_and_ratio(spark):  # noqa: F811
