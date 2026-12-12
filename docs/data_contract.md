@@ -63,10 +63,12 @@ models/registry/<version>/
   xgb/                  # SparkXGBClassifierModel.save(); đặc trưng = feature_cols + ae_log_error
   autoencoder.keras
   scaler.json           # {"mean": [...], "std": [...]} theo thứ tự feature_cols
+                        # mean/std của dữ liệu SAU signed log (xem bên dưới), không phải số thô
   threshold.json        # {"ae_p99": 0.05, "threshold": 0.6}
 ```
 
 - `<version>` zero-pad 3 chữ số: `v001`, `v002`… (để sắp xếp chuỗi đúng thứ tự). `MODEL_DIR` trỏ tới thư mục `registry`; `MODEL_VERSION` (config/`.env.example`) chọn version, bỏ trống thì `score()` lấy version mới nhất.
+- Đầu vào Autoencoder: `amount`, 4 cột số dư và `errorBalanceOrig/Dest` qua `sign(x)·log1p(|x|)` (`src.models.autoencoder.signed_log`) rồi mới chuẩn hóa bằng `scaler.json`; `score()` (T17) phải làm đúng thứ tự này (dùng `ae_error(model, X, scaler)`). Hai cột `is_transfer`, `hour_of_day` giữ nguyên. Đo trên PaySim: PR-AUC test của riêng AE tăng từ ≈ 0,70 (chuẩn hóa thô) lên ≈ 1,00.
 - Mô hình cuối là XGBoost nhận thêm đặc trưng `ae_log_error = log1p(ae_error)` (lỗi gốc, không cắt, để giữ độ lớn); không có công thức trộn điểm. `ae_score = min(ae_error / ae_p99, 1)` chỉ để hiển thị; `ae_p99` = phân vị 99 của `ae_error` trên giao dịch bình thường của đoạn huấn luyện Autoencoder.
 - Chia theo `step`: test là phần cuối; phần train chia tiếp, đoạn đầu (một nửa số `step`) huấn luyện Autoencoder trên giao dịch bình thường, đoạn sau huấn luyện XGBoost, để lỗi tái tạo mà XGBoost thấy là out-of-sample như trên test. XGBoost không dùng AE (để so sánh) học trên cùng đoạn sau.
 - Validation = 20% số `step` cuối của đoạn XGBoost (không dùng để fit): XGBoost học trên 80% đầu của đoạn đó; early stopping và chọn `threshold` theo PR-AUC trên validation. Test chỉ dùng để báo cáo kết quả. `threshold` thay `FRAUD_THRESHOLD` mặc định trong `src/common/config.py`.
