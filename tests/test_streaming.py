@@ -47,6 +47,13 @@ def test_parse_keeps_contract_fields_and_kafka_ts(spark):
     assert r["kafka_ts"] == datetime(2026, 12, 6, 8, 0, 0)
 
 
+def test_parse_drops_messages_with_bad_numbers(spark):
+    bad_amount = dict(MSG, tx_id="t3", amount="abc")  # sai kiểu → from_json trả null
+    no_balance = {k: v for k, v in MSG.items() if k != "oldbalanceOrg"}
+    out = parse_transactions(kafka_df(spark, [MSG, bad_amount, no_balance])).collect()
+    assert [r["tx_id"] for r in out] == [MSG["tx_id"]]
+
+
 def test_tx_schema_does_not_mutate_paysim_schema():
     assert "tx_id" not in PAYSIM_SCHEMA.fieldNames()
 
@@ -65,5 +72,7 @@ def test_use_dummy_modes(tmp_path):
     assert use_dummy("dummy", str(tmp_path)) is True
     assert use_dummy("model", str(tmp_path)) is False
     assert use_dummy("auto", str(tmp_path)) is True  # registry rỗng
+    (tmp_path / "vtest").mkdir()  # không đúng dạng vNNN
+    assert use_dummy("auto", str(tmp_path)) is True
     (tmp_path / "v001").mkdir()
     assert use_dummy("auto", str(tmp_path)) is False

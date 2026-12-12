@@ -6,6 +6,7 @@ Theo docs/data_contract.md (mục 1, 2, 4):
 - Chấm điểm bằng `src.models.registry.score()`; chưa có model trong registry thì dùng điểm giả
   (`dummy=True`) để streaming/dashboard chạy được trước T17.
 """
+import re
 from pathlib import Path
 
 from pyspark.sql import DataFrame
@@ -24,6 +25,9 @@ TX_SCHEMA = StructType(PAYSIM_SCHEMA.fields + [
     StructField("tx_id", StringType()),
     StructField("event_time", TimestampType()),
 ])
+# Message thiếu hoặc sai kiểu ở các cột này (from_json trả null) thì không chấm điểm được
+REQUIRED = ["tx_id", "amount", "oldbalanceOrg", "newbalanceOrig", "oldbalanceDest", "newbalanceDest"]
+VERSION_RE = re.compile(r"v\d{3}")  # thư mục version trong registry: v001, v002… (data contract mục 5)
 
 
 def parse_transactions(raw: DataFrame) -> DataFrame:
@@ -31,7 +35,7 @@ def parse_transactions(raw: DataFrame) -> DataFrame:
     return (raw.select(F.from_json(F.col("value").cast("string"), TX_SCHEMA).alias("t"),
                        F.col("timestamp").alias("kafka_ts"))
                .select("t.*", "kafka_ts")
-               .filter(F.col("tx_id").isNotNull()))  # bỏ message không parse được
+               .dropna(subset=REQUIRED))  # bỏ message không parse được hoặc thiếu số liệu
 
 
 def use_dummy(mode: str = SCORE_MODE, model_dir: str = MODEL_DIR) -> bool:
@@ -39,7 +43,7 @@ def use_dummy(mode: str = SCORE_MODE, model_dir: str = MODEL_DIR) -> bool:
     if mode in ("dummy", "model"):
         return mode == "dummy"
     d = Path(model_dir)
-    return not (d.is_dir() and any(p.is_dir() and p.name.startswith("v") for p in d.iterdir()))
+    return not (d.is_dir() and any(p.is_dir() and VERSION_RE.fullmatch(p.name) for p in d.iterdir()))
 
 
 def score_stream(tx: DataFrame, dummy: bool) -> DataFrame:
