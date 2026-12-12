@@ -11,10 +11,12 @@ def utc_timezone():
     nên máy UTC+7 sẽ lệch 7 tiếng so với giá trị mong đợi."""
     old = os.environ.get("TZ")
     os.environ["TZ"] = "UTC"
-    time.tzset()
+    if hasattr(time, "tzset"):  # Windows không có tzset
+        time.tzset()
     yield
     if old is None:
         os.environ.pop("TZ", None)
     else:
         os.environ["TZ"] = old
-    time.tzset()
+    if hasattr(time, "tzset"):
+        time.tzset()

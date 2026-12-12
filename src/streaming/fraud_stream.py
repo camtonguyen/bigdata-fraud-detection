@@ -26,7 +26,7 @@ TX_SCHEMA = StructType(PAYSIM_SCHEMA.fields + [
     StructField("event_time", TimestampType()),
 ])
 # Message thiếu hoặc sai kiểu ở các cột này (from_json trả null) thì không chấm điểm được
-REQUIRED = ["tx_id", "amount", "oldbalanceOrg", "newbalanceOrig", "oldbalanceDest", "newbalanceDest"]
+REQUIRED = ["tx_id", "step", "type", "nameOrig", "amount", "oldbalanceOrg", "newbalanceOrig", "oldbalanceDest", "newbalanceDest"]
 VERSION_RE = re.compile(r"v\d{3}")  # thư mục version trong registry: v001, v002… (data contract mục 5)
 
 
