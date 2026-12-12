@@ -1,0 +1,52 @@
+import json
+
+import numpy as np
+import pytest
+
+pytest.importorskip("tensorflow")
+from src.models.autoencoder import (
+    ae_score,
+    fit_scaler,
+    reconstruction_error,
+    save_artifacts,
+    scale,
+    train_autoencoder,
+)
+
+
+def _normal(n=2000, seed=0):
+    # 9 đặc trưng tương quan: 3 nhân tố ẩn, AE nén được; cột hằng để thử std = 0
+    rng = np.random.default_rng(seed)
+    w = np.random.default_rng(123).normal(size=(3, 5))  # cấu trúc cố định giữa các seed
+    z = rng.normal(size=(n, 3))
+    X = np.hstack([z, z @ w, np.ones((n, 1))])
+    return X + rng.normal(scale=0.05, size=X.shape)
+
+
+def test_scaler_constant_column_has_unit_std():
+    X = np.ones((5, 2)) * [3.0, 1.0]
+    X[:, 1] = [0, 1, 2, 3, 4]
+    sc = fit_scaler(X)
+    assert sc["std"][0] == 1.0
+    assert np.allclose(scale(X, sc)[:, 0], 0)
+
+
+def test_ae_score_clipped():
+    assert list(ae_score(np.array([0.0, 0.5, 5.0]), 1.0)) == [0.0, 0.5, 1.0]
+
+
+def test_anomaly_has_higher_error_and_artifacts_roundtrip(tmp_path):
+    X = _normal()
+    model, scaler, p99 = train_autoencoder(X, epochs=30, batch_size=256)
+    err_norm = reconstruction_error(model, scale(_normal(500, seed=1), scaler))
+    odd = _normal(500, seed=2)
+    odd[:, :3] += 8  # phá cấu trúc tương quan
+    err_odd = reconstruction_error(model, scale(odd, scaler))
+    assert err_odd.mean() > 5 * err_norm.mean()
+    assert (err_odd > p99).mean() > 0.9 and (err_norm > p99).mean() < 0.1
+
+    save_artifacts(model, scaler, p99, tmp_path)
+    (tmp_path / "threshold.json").write_text(json.dumps({"threshold": 0.6, "ae_p99": 0}))
+    save_artifacts(model, scaler, p99, tmp_path)  # gộp, không mất `threshold`
+    assert json.loads((tmp_path / "threshold.json").read_text()) == {"threshold": 0.6, "ae_p99": p99}
+    assert (tmp_path / "autoencoder.keras").exists() and (tmp_path / "scaler.json").exists()
