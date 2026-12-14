@@ -73,6 +73,8 @@ def test_hybrid_end_to_end(spark, tmp_path):  # noqa: F811
     assert withe.count() == 200 and AE_FEATURE in withe.columns
     r = train_hybrid(sp, ae, scaler, p99, tmp_path / "v001", grid={"max_depth": [3]}, n_estimators=20)
     assert r["test_pr_auc"] > 0.5 and 0 < r["threshold"] <= 1
+    assert "features" not in r["best_params"] and "num_workers" not in r["best_params"]
+    assert all("features" not in g and "num_workers" not in g for g in r["grid"])
     for f in ("feature_cols.json", "scaler.json", "threshold.json", "autoencoder.keras", "xgb"):
         assert (tmp_path / "v001" / f).exists()
     assert json.loads((tmp_path / "v001" / "feature_cols.json").read_text()) == FEATURE_COLS

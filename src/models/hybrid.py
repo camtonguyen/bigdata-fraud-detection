@@ -106,10 +106,11 @@ def train_hybrid(sp: Splits, ae_model, scaler: dict, ae_p99: float, out_dir: Pat
         yt, pt = _prob(model, test)
         pred = pt >= threshold
         tp = int((pred & (yt == 1)).sum())
-        report = {"scale_pos_weight": spw, "best_params": params, "threshold": threshold, "val_f1": val_f1,
+        tuned = lambda d: {k: v for k, v in d.items() if k not in ("features", "num_workers")}
+        report = {"scale_pos_weight": spw, "best_params": tuned(params), "threshold": threshold, "val_f1": val_f1,
                   "val_pr_auc": max(r["val_pr_auc"] for r in results), "test_pr_auc": pr_auc(model, test),
                   "test_precision": tp / max(int(pred.sum()), 1), "test_recall": tp / max(int((yt == 1).sum()), 1),
-                  "grid": results}
+                  "grid": [tuned(r) for r in results]}
         os.rename(stage, out_dir)  # nguyên tử; lỗi nếu out_dir vừa bị chạy song song tạo ra (không ghi đè)
         return report
     except BaseException:
