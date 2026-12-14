@@ -14,7 +14,7 @@ Vì năm loại giao dịch còn lại không có vụ gian lận nào, bước 
 
 Chín đặc trưng đầu vào của mô hình gồm năm cột số có sẵn (`amount` và bốn cột số dư) cùng bốn đặc trưng suy ra:
 
-- `errorBalanceOrig = newbalanceOrig + amount − oldbalanceOrg` và `errorBalanceDest = oldbalanceDest + amount − newbalanceDest`. Với giao dịch hợp lệ, tiền rời tài khoản gửi và đến tài khoản nhận nên hai đại lượng này xấp xỉ bằng 0; độ lệch khỏi 0 là dấu hiệu dữ liệu bất thường.
+- `errorBalanceOrig = newbalanceOrig + amount − oldbalanceOrg` và `errorBalanceDest = oldbalanceDest + amount − newbalanceDest`. Nếu số dư được ghi đầy đủ thì tiền rời tài khoản gửi và đến tài khoản nhận, nên hai đại lượng này xấp xỉ bằng 0. Trong PaySim thì ngược với trực giác: giao dịch gian lận thường rút sạch số dư nên `errorBalanceOrig ≈ 0` ở hầu hết vụ, còn khoảng 47 % giao dịch bình thường có số dư trước và sau đều bằng 0 dù `amount` lớn hơn 0, nên sai lệch của chúng lớn. Vì vậy hai đặc trưng này không phải ngưỡng "lệch khỏi 0 là bất thường" mà là tín hiệu để mô hình tự học cách phân biệt, cùng với các cột số dư thô.
 - `is_transfer`: bằng 1 nếu loại giao dịch là `TRANSFER`, bằng 0 nếu là `CASH_OUT`.
 - `hour_of_day = step mod 24`: giờ trong ngày. Phân tích dữ liệu cho thấy số vụ gian lận mỗi giờ gần như đều nhau trong khi số giao dịch hợp lệ thấp vào ban đêm, nên tỷ lệ gian lận cao nhất ở các giờ vắng giao dịch.
 
@@ -36,7 +36,7 @@ Dữ liệu được chia theo `step`, không xáo trộn ngẫu nhiên. Giao d�
 
 Phương án chia gồm bốn phần liên tiếp theo `step`. Tập kiểm tra (test) là 20 % số step cuối. Phần train là 80 % số step đầu, được chia tiếp làm đôi: nửa đầu dùng để huấn luyện Autoencoder, nửa sau dùng để huấn luyện XGBoost. Trong nửa sau, 20 % số step cuối làm tập kiểm định (validation), 80 % số step còn lại để XGBoost học. Việc chia đôi phần train có chủ đích: lỗi tái tạo của Autoencoder mà XGBoost thấy khi huấn luyện phải là lỗi trên dữ liệu mà Autoencoder chưa từng học, giống điều xảy ra trên tập kiểm tra và khi chạy thật. Nếu XGBoost học trên chính dữ liệu đã dùng để huấn luyện Autoencoder, lỗi tái tạo trên đó nhỏ hơn thực tế và XGBoost sẽ đánh giá sai mức hữu ích của đặc trưng này. Tập kiểm định chỉ dùng để dừng sớm, chọn siêu tham số và chọn ngưỡng; tập kiểm tra chỉ dùng để báo cáo. Ranh giới được tính theo số step chứ không theo số dòng.
 
-Do số giao dịch và số vụ gian lận mỗi ngày thay đổi theo thời gian, tỷ lệ gian lận của từng phần phụ thuộc vào chỗ cắt và không đồng đều giữa train và test. Đây là một đặc điểm của dữ liệu mô phỏng và là lý do độ đo được chọn phải không phụ thuộc vào tỷ lệ lớp (xem mục 2.w).
+Số giao dịch mỗi ngày giảm mạnh ở nhiều ngày về sau trong khi số vụ gian lận gần như không đổi (khoảng 265 vụ mỗi ngày), nên tỷ lệ gian lận của từng phần phụ thuộc vào chỗ cắt và không đồng đều giữa train và test. Đây là một đặc điểm của dữ liệu mô phỏng và là lý do độ đo được chọn phải không phụ thuộc vào tỷ lệ lớp (xem mục 2.w).
 
 ### 2.y.2. Class weight
 
@@ -95,7 +95,7 @@ Với bài toán nhị phân có lớp dương (gian lận) rất hiếm, mỗi 
 - Recall = TP / (TP + FN): trong số giao dịch gian lận thật, bao nhiêu phần bị phát hiện. Recall thấp nghĩa là bỏ lọt gian lận.
 - F1 = 2 · Precision · Recall / (Precision + Recall): trung bình điều hòa của hai đại lượng trên, chỉ cao khi cả hai cùng cao.
 
-Ba đại lượng này phụ thuộc vào ngưỡng. Để so sánh các mô hình mà không phụ thuộc vào một ngưỡng cụ thể, đề tài dùng hai diện tích dưới đường cong. ROC-AUC là diện tích dưới đường cong tỷ lệ dương thật theo tỷ lệ dương giả khi ngưỡng thay đổi. PR-AUC là diện tích dưới đường cong Precision theo Recall. Khi lớp dương rất hiếm, một lượng nhỏ dương giả so với số lượng khổng lồ giao dịch bình thường làm tỷ lệ dương giả vẫn nhỏ, nên ROC-AUC có thể cao dù Precision thực tế rất thấp; PR-AUC không chứa TN nên không bị hiệu ứng này che khuất và phản ánh tốt hơn chất lượng phát hiện trên dữ liệu mất cân bằng [12], [13]. Vì vậy PR-AUC là độ đo chính để so sánh, chọn siêu tham số và chọn ngưỡng; ROC-AUC được báo cáo để đối chiếu; Precision, Recall và F1 được báo cáo tại ngưỡng đã chọn trên tập kiểm định.
+Ba đại lượng này phụ thuộc vào ngưỡng. Để so sánh các mô hình mà không phụ thuộc vào một ngưỡng cụ thể, đề tài dùng hai diện tích dưới đường cong. ROC-AUC là diện tích dưới đường cong tỷ lệ dương thật theo tỷ lệ dương giả khi ngưỡng thay đổi. PR-AUC là diện tích dưới đường cong Precision theo Recall. Khi lớp dương rất hiếm, một lượng nhỏ dương giả so với số lượng khổng lồ giao dịch bình thường làm tỷ lệ dương giả vẫn nhỏ, nên ROC-AUC có thể cao dù Precision thực tế rất thấp; PR-AUC không chứa TN nên không bị hiệu ứng này che khuất và phản ánh tốt hơn chất lượng phát hiện trên dữ liệu mất cân bằng [12], [13]. Vì vậy PR-AUC là độ đo chính để so sánh mô hình và chọn siêu tham số; ngưỡng cảnh báo được chọn riêng, là điểm có F1 cao nhất trên đường Precision–Recall của tập kiểm định (mục 2.z.4); ROC-AUC được báo cáo để đối chiếu; Precision, Recall và F1 được báo cáo tại ngưỡng đã chọn trên tập kiểm định.
 
 Tất cả mô hình, kể cả luật cũ `isFlaggedFraud` của hệ thống, được đánh giá trên cùng một tập kiểm tra để so sánh công bằng. Luật cũ chỉ gắn cờ 16 giao dịch trong toàn bộ dữ liệu, tất cả đều đúng, tức Precision cao nhưng Recall gần 0 (bắt được khoảng 0,19 % số vụ gian lận); đây là đường cơ sở mà các mô hình học máy cần vượt qua.
 

@@ -1,0 +1,136 @@
+{
+ "scale_pos_weight": 362.5802034428795,
+ "best_params": {
+  "max_depth": 4,
+  "learning_rate": 0.1,
+  "features": [
+   "amount",
+   "oldbalanceOrg",
+   "newbalanceOrig",
+   "oldbalanceDest",
+   "newbalanceDest",
+   "errorBalanceOrig",
+   "errorBalanceDest",
+   "is_transfer",
+   "hour_of_day",
+   "ae_log_error"
+  ],
+  "num_workers": 8
+ },
+ "threshold": 0.8267294764518738,
+ "val_f1": 0.9952076677316294,
+ "val_pr_auc": 0.9958484629766065,
+ "test_pr_auc": 0.9972451655871237,
+ "test_precision": 0.994588093806374,
+ "test_recall": 1.0,
+ "grid": [
+  {
+   "max_depth": 4,
+   "learning_rate": 0.05,
+   "features": [
+    "amount",
+    "oldbalanceOrg",
+    "newbalanceOrig",
+    "oldbalanceDest",
+    "newbalanceDest",
+    "errorBalanceOrig",
+    "errorBalanceDest",
+    "is_transfer",
+    "hour_of_day",
+    "ae_log_error"
+   ],
+   "num_workers": 8,
+   "val_pr_auc": 0.9917381612769696
+  },
+  {
+   "max_depth": 4,
+   "learning_rate": 0.1,
+   "features": [
+    "amount",
+    "oldbalanceOrg",
+    "newbalanceOrig",
+    "oldbalanceDest",
+    "newbalanceDest",
+    "errorBalanceOrig",
+    "errorBalanceDest",
+    "is_transfer",
+    "hour_of_day",
+    "ae_log_error"
+   ],
+   "num_workers": 8,
+   "val_pr_auc": 0.9958484629766065
+  },
+  {
+   "max_depth": 6,
+   "learning_rate": 0.05,
+   "features": [
+    "amount",
+    "oldbalanceOrg",
+    "newbalanceOrig",
+    "oldbalanceDest",
+    "newbalanceDest",
+    "errorBalanceOrig",
+    "errorBalanceDest",
+    "is_transfer",
+    "hour_of_day",
+    "ae_log_error"
+   ],
+   "num_workers": 8,
+   "val_pr_auc": 0.9918362973762777
+  },
+  {
+   "max_depth": 6,
+   "learning_rate": 0.1,
+   "features": [
+    "amount",
+    "oldbalanceOrg",
+    "newbalanceOrig",
+    "oldbalanceDest",
+    "newbalanceDest",
+    "errorBalanceOrig",
+    "errorBalanceDest",
+    "is_transfer",
+    "hour_of_day",
+    "ae_log_error"
+   ],
+   "num_workers": 8,
+   "val_pr_auc": 0.9918362973762777
+  },
+  {
+   "max_depth": 8,
+   "learning_rate": 0.05,
+   "features": [
+    "amount",
+    "oldbalanceOrg",
+    "newbalanceOrig",
+    "oldbalanceDest",
+    "newbalanceDest",
+    "errorBalanceOrig",
+    "errorBalanceDest",
+    "is_transfer",
+    "hour_of_day",
+    "ae_log_error"
+   ],
+   "num_workers": 8,
+   "val_pr_auc": 0.9918362973762777
+  },
+  {
+   "max_depth": 8,
+   "learning_rate": 0.1,
+   "features": [
+    "amount",
+    "oldbalanceOrg",
+    "newbalanceOrig",
+    "oldbalanceDest",
+    "newbalanceDest",
+    "errorBalanceOrig",
+    "errorBalanceDest",
+    "is_transfer",
+    "hour_of_day",
+    "ae_log_error"
+   ],
+   "num_workers": 8,
+   "val_pr_auc": 0.9918362973762777
+  }
+ ]
+}
