@@ -15,6 +15,7 @@ from src.models.sampling import split_by_step
 
 def main() -> None:
     spark = get_spark("fraud-train")
+    spark.sparkContext.setLogLevel("WARN")
     df = build_features(spark.read.parquet(f"{CURATED_PATH}/transactions_raw"))
     sp = split_by_step(df)
     # sp.ae đã lọc giao dịch bình thường; ponytail: toPandas cả đoạn AE (~1,7 triệu dòng x 9 cột), lấy mẫu nếu thiếu RAM
@@ -28,8 +29,7 @@ def main() -> None:
     print(f"AE: {len(X)} dòng, ae_p99={ae_p99:.3g}, lưu ở {out}")
     # T16: XGBoost học lại với ae_log_error (xgb_fit), early stopping + threshold trên val, ghi vào registry
     version = next_version()
-    spark.sparkContext.setLogLevel("WARN")
-    report = train_hybrid(spark, sp, model, scaler, ae_p99, Path(MODEL_DIR) / version,
+    report = train_hybrid(sp, model, scaler, ae_p99, Path(MODEL_DIR) / version,
                           num_workers=spark.sparkContext.defaultParallelism)
     (ROOT / "models" / "hybrid_out").mkdir(parents=True, exist_ok=True)
     (ROOT / "models" / "hybrid_out" / f"report_{version}.json").write_text(json.dumps(report, indent=1))

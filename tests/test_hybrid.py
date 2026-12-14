@@ -1,6 +1,7 @@
 import json
 
 import pytest
+from pyspark.sql import functions as F
 
 np = pytest.importorskip("numpy")  # CI chỉ cài pyspark/pytest/ruff: chạy đầy đủ ở local (make test)
 pytest.importorskip("xgboost")
@@ -67,11 +68,36 @@ def test_hybrid_end_to_end(spark, tmp_path):  # noqa: F811
     normal = np.array([r[1:-1] for r in _rows(600, 0) if r[-1] == 0])
     ae, scaler, p99 = train_autoencoder(normal, epochs=3)
     sp = Splits(None, _df(spark, 400, 1), _df(spark, 200, 2), _df(spark, 200, 3))
-    withe = with_ae_log_error(spark, sp.val, ae, scaler)
+    ae.save(tmp_path / "ae.keras")
+    withe = with_ae_log_error(sp.val, tmp_path / "ae.keras", scaler)
     assert withe.count() == 200 and AE_FEATURE in withe.columns
-    r = train_hybrid(spark, sp, ae, scaler, p99, tmp_path / "v001", grid={"max_depth": [3]}, n_estimators=20)
+    r = train_hybrid(sp, ae, scaler, p99, tmp_path / "v001", grid={"max_depth": [3]}, n_estimators=20)
     assert r["test_pr_auc"] > 0.5 and 0 < r["threshold"] <= 1
     for f in ("feature_cols.json", "scaler.json", "threshold.json", "autoencoder.keras", "xgb"):
         assert (tmp_path / "v001" / f).exists()
     assert json.loads((tmp_path / "v001" / "feature_cols.json").read_text()) == FEATURE_COLS
     assert set(json.loads((tmp_path / "v001" / "threshold.json").read_text())) == {"ae_p99", "threshold"}
+
+
+def test_train_hybrid_refuses_existing_and_cleans_up(spark, tmp_path):  # noqa: F811
+    normal = np.array([r[1:-1] for r in _rows(600, 0) if r[-1] == 0])
+    ae, scaler, p99 = train_autoencoder(normal, epochs=1)
+    reg = tmp_path / "registry"
+    (reg / "v001").mkdir(parents=True)
+    (reg / "v001" / "keep.txt").write_text("x")
+    sp = Splits(None, _df(spark, 100, 1), _df(spark, 50, 2).filter("isFraud = 0"), _df(spark, 50, 3))
+    with pytest.raises(FileExistsError):
+        train_hybrid(sp, ae, scaler, p99, reg / "v001")
+    assert (reg / "v001" / "keep.txt").exists()
+    with pytest.raises(ValueError):  # val không có gian lận -> không chọn được threshold
+        train_hybrid(sp, ae, scaler, p99, reg / "v002", grid={"max_depth": [2]}, n_estimators=5)
+    assert not (reg / "v002").exists() and [p.name for p in tmp_path.iterdir()] == ["registry"]
+
+
+def test_ae_log_error_keeps_nulls_and_int_columns(spark, tmp_path):  # noqa: F811
+    normal = np.array([r[1:-1] for r in _rows(600, 0) if r[-1] == 0])
+    ae, scaler, _ = train_autoencoder(normal, epochs=1)
+    ae.save(tmp_path / "ae.keras")
+    df = _df(spark, 20, 1).withColumn("step", F.when(F.col("step") == 0, None).otherwise(F.col("step")))
+    out = with_ae_log_error(df, tmp_path / "ae.keras", scaler)
+    assert out.schema["step"].dataType == df.schema["step"].dataType and out.filter("step is null").count() == 1

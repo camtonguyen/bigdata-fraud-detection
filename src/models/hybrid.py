@@ -6,13 +6,15 @@ tuning theo PR-AUC trên val; threshold chọn trên val; ghi vào models/regist
 Không có công thức trộn điểm: hybrid_score = xác suất của XGBoost.
 """
 import json
+import os
 import re
 import shutil
+import tempfile
 from pathlib import Path
 
 import numpy as np
 from pyspark.ml.functions import vector_to_array
-from pyspark.sql import DataFrame, SparkSession
+from pyspark.sql import DataFrame
 from pyspark.sql import functions as F
 from pyspark.sql.types import DoubleType, StructField, StructType
 
@@ -26,21 +28,31 @@ AE_FEATURE = "ae_log_error"
 HYBRID_COLS = FEATURE_COLS + [AE_FEATURE]
 
 
-def with_ae_log_error(spark: SparkSession, df: DataFrame, ae_model, scaler: dict) -> DataFrame:
-    """Thêm cột ae_log_error = log1p(ae_error). Dòng có null đặc trưng cho NaN (XGBoost coi là thiếu).
+def with_ae_log_error(df: DataFrame, ae_path: Path, scaler: dict) -> DataFrame:
+    """Thêm cột ae_log_error = log1p(ae_error), giữ nguyên các cột và null gốc. Null đặc trưng -> ae_log_error null.
 
-    ponytail: toPandas cả DataFrame (val/test ~ vài trăm nghìn dòng, xgb_fit ~ 1 triệu); mapInPandas khi RAM driver không đủ.
+    mapInPandas: mỗi partition nạp autoencoder.keras từ ae_path (không kéo dữ liệu về driver).
+    ponytail: ae_path phải đọc được từ mọi executor (local/volume chung); dùng HDFS/addFile khi chạy cluster nhiều máy.
     """
-    pdf = df.toPandas()
-    X = pdf[FEATURE_COLS].to_numpy(dtype="float64", na_value=np.nan)
-    pdf[AE_FEATURE] = np.log1p(ae_error(ae_model, X, scaler))
-    return spark.createDataFrame(
-        pdf, StructType([*df.schema.fields, StructField(AE_FEATURE, DoubleType())])
-    )  # không dùng schema.add: nó sửa schema của df tại chỗ
+    schema = StructType([*df.schema.fields, StructField(AE_FEATURE, DoubleType())])
+    path = str(ae_path)
+
+    def add(batches):
+        from tensorflow import keras  # import trong worker
+        model = keras.models.load_model(path)
+        for pdf in batches:
+            X = pdf[FEATURE_COLS].to_numpy(dtype="float64", na_value=np.nan)
+            pdf[AE_FEATURE] = np.log1p(ae_error(model, X, scaler))
+            yield pdf
+
+    return df.mapInPandas(add, schema)
 
 
 def choose_threshold(y: np.ndarray, p: np.ndarray) -> tuple[float, float]:
-    """Điểm trên đường PR có F1 cao nhất; trả (threshold, f1). `is_fraud_pred = p >= threshold`."""
+    """Điểm trên đường PR có F1 cao nhất; trả (threshold, f1). `is_fraud_pred = p >= threshold`.
+
+    val cũng dùng để early stopping và chọn tham số nên F1 này lạc quan: báo cáo dùng test_precision/test_recall.
+    """
     if y.sum() == 0:
         raise ValueError("val không có giao dịch gian lận: không chọn được threshold")
     order = np.argsort(-p, kind="stable")
@@ -66,32 +78,43 @@ def next_version(model_dir: str = MODEL_DIR) -> str:
     return f"v{max(nums, default=0) + 1:03d}"
 
 
-def train_hybrid(spark: SparkSession, sp: Splits, ae_model, scaler: dict, ae_p99: float,
-                 out_dir: Path, grid: dict = GRID, **xgb_params) -> dict:
-    """Huấn luyện lại XGBoost với ae_log_error, chọn threshold trên val, ghi model vào out_dir. Trả báo cáo."""
-    fit, val, test = (with_ae_log_error(spark, d, ae_model, scaler).cache() for d in (sp.xgb_fit, sp.val, sp.test))
+def train_hybrid(sp: Splits, ae_model, scaler: dict, ae_p99: float, out_dir: Path,
+                 grid: dict = GRID, **xgb_params) -> dict:
+    """Huấn luyện lại XGBoost với ae_log_error, chọn threshold trên val, ghi model vào out_dir. Trả báo cáo.
+
+    Ghi vào thư mục tạm cùng cấp với registry (ẩn khỏi latest_version) rồi đổi tên vào out_dir ở bước cuối:
+    lỗi giữa chừng không để version dở dang, và không bao giờ ghi đè version đã có.
+    """
+    if out_dir.exists():
+        raise FileExistsError(f"{out_dir} đã tồn tại: không ghi đè version đã publish")
+    out_dir.parent.mkdir(parents=True, exist_ok=True)
+    stage = Path(tempfile.mkdtemp(dir=out_dir.parent.parent, prefix=f".{out_dir.name}-"))
+    cached = []
     try:
+        ae_model.save(stage / "autoencoder.keras")
+        fit, val, test = (with_ae_log_error(d, stage / "autoencoder.keras", scaler).cache()
+                          for d in (sp.xgb_fit, sp.val, sp.test))
+        cached = [fit, val, test]
         spw = scale_pos_weight(fit)
         model, params, results = tune(fit, val, spw, grid=grid, features=HYBRID_COLS, **xgb_params)
         y, p = _prob(model, val)
         threshold, val_f1 = choose_threshold(y, p)
-        out_dir.mkdir(parents=True, exist_ok=True)
-        model.write().overwrite().save((out_dir / "xgb").as_uri())
-        (out_dir / "feature_cols.json").write_text(json.dumps(FEATURE_COLS))
-        # autoencoder.keras, scaler.json (T15) chép từ models/ae_out; threshold.json do T16 ghi lại đủ 2 khoá
-        (out_dir / "threshold.json").write_text(json.dumps({"ae_p99": ae_p99, "threshold": threshold}, allow_nan=False))
-        ae_model.save(out_dir / "autoencoder.keras")
-        (out_dir / "scaler.json").write_text(json.dumps(scaler, allow_nan=False))
+        model.write().overwrite().save((stage / "xgb").as_uri())
+        (stage / "feature_cols.json").write_text(json.dumps(FEATURE_COLS))
+        (stage / "scaler.json").write_text(json.dumps(scaler, allow_nan=False))
+        (stage / "threshold.json").write_text(json.dumps({"ae_p99": ae_p99, "threshold": threshold}, allow_nan=False))
         yt, pt = _prob(model, test)
         pred = pt >= threshold
         tp = int((pred & (yt == 1)).sum())
-        return {"scale_pos_weight": spw, "best_params": params, "threshold": threshold, "val_f1": val_f1,
-                "val_pr_auc": max(r["val_pr_auc"] for r in results), "test_pr_auc": pr_auc(model, test),
-                "test_precision": tp / max(int(pred.sum()), 1), "test_recall": tp / max(int((yt == 1).sum()), 1),
-                "grid": results}
+        report = {"scale_pos_weight": spw, "best_params": params, "threshold": threshold, "val_f1": val_f1,
+                  "val_pr_auc": max(r["val_pr_auc"] for r in results), "test_pr_auc": pr_auc(model, test),
+                  "test_precision": tp / max(int(pred.sum()), 1), "test_recall": tp / max(int((yt == 1).sum()), 1),
+                  "grid": results}
+        os.rename(stage, out_dir)  # nguyên tử; lỗi nếu out_dir vừa bị chạy song song tạo ra (không ghi đè)
+        return report
     except BaseException:
-        shutil.rmtree(out_dir, ignore_errors=True)  # không để version dở dang trong registry
+        shutil.rmtree(stage, ignore_errors=True)
         raise
     finally:
-        for d in (fit, val, test):
+        for d in cached:
             d.unpersist()
