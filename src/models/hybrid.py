@@ -1,7 +1,97 @@
-"""T16 (Tố) — Autoencoder → XGBoost: đặc trưng là log1p(ae_error); `ae_score` chỉ để hiển thị."""
+"""T16 (Tố) — Autoencoder → XGBoost: đặc trưng là ae_log_error = log1p(ae_error); `ae_score` chỉ để hiển thị.
+
+Luồng (docs/data_contract.md mục 4): AE học trên đoạn đầu của train (T15); ae_log_error tính cho xgb_fit/val/test
+(với XGBoost là out-of-sample); XGBoost huấn luyện lại 1 lần trên FEATURE_COLS + ae_log_error, early stopping và
+tuning theo PR-AUC trên val; threshold chọn trên val; ghi vào models/registry/<version>/.
+Không có công thức trộn điểm: hybrid_score = xác suất của XGBoost.
+"""
+import json
+import re
+import shutil
+from pathlib import Path
+
 import numpy as np
+from pyspark.ml.functions import vector_to_array
+from pyspark.sql import DataFrame, SparkSession
+from pyspark.sql import functions as F
+from pyspark.sql.types import DoubleType, StructField, StructType
+
+from src.common.config import MODEL_DIR
+from src.features.build_features import FEATURE_COLS
+from src.models.autoencoder import ae_error
+from src.models.sampling import LABEL, Splits, scale_pos_weight
+from src.models.xgb_model import GRID, pr_auc, tune
+
+AE_FEATURE = "ae_log_error"
+HYBRID_COLS = FEATURE_COLS + [AE_FEATURE]
 
 
-def normalize_ae(err: np.ndarray, p99: float) -> np.ndarray:
-    """Đưa reconstruction error về [0, 1] theo phân vị 99 trên giao dịch bình thường của đoạn train Autoencoder."""
-    return np.clip(err / p99, 0.0, 1.0)
+def with_ae_log_error(spark: SparkSession, df: DataFrame, ae_model, scaler: dict) -> DataFrame:
+    """Thêm cột ae_log_error = log1p(ae_error). Dòng có null đặc trưng cho NaN (XGBoost coi là thiếu).
+
+    ponytail: toPandas cả DataFrame (val/test ~ vài trăm nghìn dòng, xgb_fit ~ 1 triệu); mapInPandas khi RAM driver không đủ.
+    """
+    pdf = df.toPandas()
+    X = pdf[FEATURE_COLS].to_numpy(dtype="float64", na_value=np.nan)
+    pdf[AE_FEATURE] = np.log1p(ae_error(ae_model, X, scaler))
+    return spark.createDataFrame(
+        pdf, StructType([*df.schema.fields, StructField(AE_FEATURE, DoubleType())])
+    )  # không dùng schema.add: nó sửa schema của df tại chỗ
+
+
+def choose_threshold(y: np.ndarray, p: np.ndarray) -> tuple[float, float]:
+    """Điểm trên đường PR có F1 cao nhất; trả (threshold, f1). `is_fraud_pred = p >= threshold`."""
+    if y.sum() == 0:
+        raise ValueError("val không có giao dịch gian lận: không chọn được threshold")
+    order = np.argsort(-p, kind="stable")
+    y, p = y[order], p[order]
+    tp = np.cumsum(y)
+    k = np.arange(1, len(y) + 1)
+    f1 = 2 * tp / (k + y.sum())  # = 2PR/(P+R) với P = tp/k, R = tp/tổng dương
+    last = np.r_[p[1:] != p[:-1], True]  # chỉ cắt ở ranh giới giữa các điểm số khác nhau
+    i = np.flatnonzero(last)[np.argmax(f1[last])]
+    return float(p[i]), float(f1[i])
+
+
+def _prob(model, df: DataFrame) -> tuple[np.ndarray, np.ndarray]:
+    rows = (model.transform(df).select(F.col(LABEL).cast("int").alias("y"),
+                                       vector_to_array("probability")[1].alias("p")).toPandas())
+    return rows["y"].to_numpy(), rows["p"].to_numpy()
+
+
+def next_version(model_dir: str = MODEL_DIR) -> str:
+    """v001, v002… (zero-pad 3 chữ số như data contract)."""
+    root = Path(model_dir)
+    nums = [int(m.group(1)) for p in root.glob("v*") if (m := re.fullmatch(r"v(\d{3})", p.name))] if root.exists() else []
+    return f"v{max(nums, default=0) + 1:03d}"
+
+
+def train_hybrid(spark: SparkSession, sp: Splits, ae_model, scaler: dict, ae_p99: float,
+                 out_dir: Path, grid: dict = GRID, **xgb_params) -> dict:
+    """Huấn luyện lại XGBoost với ae_log_error, chọn threshold trên val, ghi model vào out_dir. Trả báo cáo."""
+    fit, val, test = (with_ae_log_error(spark, d, ae_model, scaler).cache() for d in (sp.xgb_fit, sp.val, sp.test))
+    try:
+        spw = scale_pos_weight(fit)
+        model, params, results = tune(fit, val, spw, grid=grid, features=HYBRID_COLS, **xgb_params)
+        y, p = _prob(model, val)
+        threshold, val_f1 = choose_threshold(y, p)
+        out_dir.mkdir(parents=True, exist_ok=True)
+        model.write().overwrite().save((out_dir / "xgb").as_uri())
+        (out_dir / "feature_cols.json").write_text(json.dumps(FEATURE_COLS))
+        # autoencoder.keras, scaler.json (T15) chép từ models/ae_out; threshold.json do T16 ghi lại đủ 2 khoá
+        (out_dir / "threshold.json").write_text(json.dumps({"ae_p99": ae_p99, "threshold": threshold}, allow_nan=False))
+        ae_model.save(out_dir / "autoencoder.keras")
+        (out_dir / "scaler.json").write_text(json.dumps(scaler, allow_nan=False))
+        yt, pt = _prob(model, test)
+        pred = pt >= threshold
+        tp = int((pred & (yt == 1)).sum())
+        return {"scale_pos_weight": spw, "best_params": params, "threshold": threshold, "val_f1": val_f1,
+                "val_pr_auc": max(r["val_pr_auc"] for r in results), "test_pr_auc": pr_auc(model, test),
+                "test_precision": tp / max(int(pred.sum()), 1), "test_recall": tp / max(int((yt == 1).sum()), 1),
+                "grid": results}
+    except BaseException:
+        shutil.rmtree(out_dir, ignore_errors=True)  # không để version dở dang trong registry
+        raise
+    finally:
+        for d in (fit, val, test):
+            d.unpersist()
