@@ -24,7 +24,7 @@ Toàn bộ logic trên nằm trong một mô-đun duy nhất (`src/features/buil
 
 ### 2.x.3. Xử lý giá trị thiếu và thang đo
 
-Giá trị thiếu (null) hiếm khi xuất hiện trong PaySim. Khi có, XGBoost nhận chúng như giá trị thiếu (NaN) và tự học hướng rẽ mặc định cho nhánh cây [2], còn Autoencoder không chấp nhận NaN nên bước huấn luyện loại các dòng này và ghi lại số dòng bị loại.
+Phân tích dữ liệu không ghi nhận ô thiếu nào trong PaySim, và đoạn dữ liệu huấn luyện Autoencoder cũng không có dòng null. Nếu có, XGBoost nhận chúng như giá trị thiếu (NaN) và tự học hướng rẽ mặc định cho nhánh cây [2], còn Autoencoder không chấp nhận NaN nên bước huấn luyện loại các dòng này và ghi lại số dòng bị loại.
 
 `amount` và các cột số dư lệch phải rất mạnh (từ 0 đến hàng chục triệu), và hai cột sai lệch số dư có thể âm. Với các mô hình dựa trên khoảng cách hoặc độ lớn tham số, đầu vào được chuẩn hóa theo trung bình và độ lệch chuẩn tính trên tập huấn luyện của chính mô hình đó. Riêng Autoencoder, bảy cột tiền (`amount`, bốn cột số dư và hai cột sai lệch) được biến đổi bằng hàm log có dấu, sign(x)·log(1 + |x|), trước khi chuẩn hóa; hàm này nén đuôi dài và vẫn giữ được dấu của sai lệch. Các mô hình cây (Random Forest, XGBoost) chỉ phụ thuộc thứ tự giá trị của từng đặc trưng nên không cần biến đổi này.
 
@@ -34,7 +34,7 @@ Giá trị thiếu (null) hiếm khi xuất hiện trong PaySim. Khi có, XGBoos
 
 Dữ liệu được chia theo `step`, không xáo trộn ngẫu nhiên. Giao dịch về sau không được xuất hiện trong tập dùng để học khi đánh giá trên giao dịch phía trước, nếu không mô hình sẽ vô tình "nhìn thấy tương lai" và kết quả đánh giá bị lạc quan. Cách chia cũng mô phỏng đúng cách hệ thống được dùng thật: học từ quá khứ, chấm điểm giao dịch mới.
 
-Phương án chia gồm bốn phần liên tiếp theo `step`. Tập kiểm tra (test) là 20 % số step cuối. Phần train là 80 % số step đầu, được chia tiếp làm đôi: nửa đầu dùng để huấn luyện Autoencoder, nửa sau dùng để huấn luyện XGBoost. Trong nửa sau, 20 % số step cuối làm tập kiểm định (validation), 80 % số step còn lại để XGBoost học. Việc chia đôi phần train có chủ đích: lỗi tái tạo của Autoencoder mà XGBoost thấy khi huấn luyện phải là lỗi trên dữ liệu mà Autoencoder chưa từng học, giống điều xảy ra trên tập kiểm tra và khi chạy thật. Nếu XGBoost học trên chính dữ liệu đã dùng để huấn luyện Autoencoder, lỗi tái tạo trên đó nhỏ hơn thực tế và XGBoost sẽ đánh giá sai mức hữu ích của đặc trưng này. Tập kiểm định chỉ dùng để dừng sớm, chọn siêu tham số và chọn ngưỡng; tập kiểm tra chỉ dùng để báo cáo. Ranh giới được tính theo số step chứ không theo số dòng.
+Phương án chia gồm bốn phần liên tiếp theo `step`. Tập kiểm tra (test) là 20 % số step cuối. Phần train là 80 % số step đầu, được chia tiếp làm đôi: nửa đầu dùng để huấn luyện Autoencoder, nửa sau dùng để huấn luyện XGBoost. Trong nửa sau, 20 % số step cuối làm tập kiểm định (validation), 80 % số step còn lại để XGBoost học. Việc chia đôi phần train có chủ đích: lỗi tái tạo của Autoencoder mà XGBoost thấy khi huấn luyện phải là lỗi trên dữ liệu mà Autoencoder chưa từng học, giống điều xảy ra trên tập kiểm tra và khi chạy thật. Nếu XGBoost học trên chính dữ liệu đã dùng để huấn luyện Autoencoder, lỗi tái tạo trên đó nhỏ hơn thực tế và XGBoost sẽ đánh giá sai mức hữu ích của đặc trưng này. Tập kiểm định chỉ dùng để dừng sớm, chọn siêu tham số và chọn ngưỡng; tập kiểm tra chỉ dùng để báo cáo. Ranh giới được tính theo số step chứ không theo số dòng. Với dữ liệu của đề tài (sau khi lọc `TRANSFER` và `CASH_OUT`), đoạn Autoencoder là các step ≤ 297, đoạn XGBoost học là step 298–534, đoạn kiểm định là step 535–594 và tập kiểm tra là các step sau 594.
 
 Số giao dịch mỗi ngày giảm mạnh ở nhiều ngày về sau trong khi số vụ gian lận gần như không đổi (khoảng 265 vụ mỗi ngày), nên tỷ lệ gian lận của từng phần phụ thuộc vào chỗ cắt và không đồng đều giữa train và test. Đây là một đặc điểm của dữ liệu mô phỏng và là lý do độ đo được chọn phải không phụ thuộc vào tỷ lệ lớp (xem mục 2.w).
 
@@ -85,7 +85,7 @@ Quy trình huấn luyện gồm các bước theo thứ tự:
 3. Huấn luyện lại XGBoost một lần trên chín đặc trưng cũ cộng `ae_log_error`, với cùng cơ chế dừng sớm và dò lưới theo PR-AUC như mục 2.z.2.
 4. Chọn ngưỡng cảnh báo trên tập kiểm định: ngưỡng là điểm trên đường Precision–Recall có F1 cao nhất, rồi lưu cùng `ae_p99` vào `threshold.json`.
 
-Điểm số cuối cùng của mô hình (`hybrid_score`) là xác suất gian lận do XGBoost trả về; giao dịch bị cảnh báo khi `hybrid_score` không nhỏ hơn ngưỡng. Ngưỡng chỉ được áp dụng ở một nơi, là hàm `score()` dùng chung giữa chấm điểm offline và luồng streaming. Để kiểm tra riêng đóng góp của Autoencoder, thực nghiệm ở Chương 3 so sánh mô hình này với XGBoost không có đặc trưng `ae_log_error` huấn luyện trên cùng đoạn dữ liệu.
+Điểm số cuối cùng của mô hình (`hybrid_score`) là xác suất gian lận do XGBoost trả về; giao dịch bị cảnh báo khi `hybrid_score` không nhỏ hơn ngưỡng. Theo data contract, ngưỡng chỉ được áp dụng ở một nơi là hàm `score()` (T17) dùng khi chấm điểm trong luồng streaming. Để kiểm tra riêng đóng góp của Autoencoder, thực nghiệm ở Chương 3 so sánh mô hình này với XGBoost không có đặc trưng `ae_log_error` huấn luyện trên cùng đoạn dữ liệu.
 
 ## 2.w. Độ đo đánh giá
 
