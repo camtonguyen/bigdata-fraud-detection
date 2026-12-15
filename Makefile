@@ -44,7 +44,7 @@ produce:       ## Phát giao dịch vào Kafka
 	$(BIN)python -m src.producer.paysim_producer --rate 200
 
 dashboard:
-	$(BIN)streamlit run src/dashboard/app.py
+	$(BIN)python -m streamlit run src/dashboard/app.py  # python -m: thêm thư mục repo vào sys.path để import được src.*
 
 test:
 	$(BIN)pytest -q
