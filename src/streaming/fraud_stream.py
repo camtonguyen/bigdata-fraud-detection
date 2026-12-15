@@ -4,9 +4,8 @@ Theo docs/data_contract.md (mục 1, 2, 4):
 - value Kafka là JSON theo message `transactions`; giữ timestamp Kafka thành `kafka_ts` để T26 đo latency.
 - Không dùng watermark: pipeline không còn phép tính có trạng thái (chỉ chấm điểm từng giao dịch).
 - Chấm điểm bằng `src.models.registry.score()`; chưa có model trong registry thì dùng điểm giả
-  (`dummy=True`) để streaming/dashboard chạy được trước T17.
+  (`dummy=True`) để streaming/dashboard vẫn chạy được.
 """
-import re
 from pathlib import Path
 
 from pyspark.sql import DataFrame
@@ -17,7 +16,7 @@ from src.common.config import KAFKA_BOOTSTRAP, MODEL_DIR, SCORE_MODE, TOPIC_TX
 from src.common.schema import PAYSIM_SCHEMA
 from src.common.spark import get_spark
 from src.features.build_features import build_features
-from src.models.registry import score
+from src.models.registry import VERSION_RE, score
 from src.streaming.sinks import start_sink
 
 # Tạo schema mới, không dùng PAYSIM_SCHEMA.add(): add() sửa luôn schema dùng chung của batch.
@@ -27,7 +26,6 @@ TX_SCHEMA = StructType(PAYSIM_SCHEMA.fields + [
 ])
 # Message thiếu hoặc sai kiểu ở các cột này (from_json trả null) thì không chấm điểm được
 REQUIRED = ["tx_id", "step", "type", "nameOrig", "amount", "oldbalanceOrg", "newbalanceOrig", "oldbalanceDest", "newbalanceDest"]
-VERSION_RE = re.compile(r"v\d{3}")  # thư mục version trong registry: v001, v002… (data contract mục 5)
 
 
 def parse_transactions(raw: DataFrame) -> DataFrame:
