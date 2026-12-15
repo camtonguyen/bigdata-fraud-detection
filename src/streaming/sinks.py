@@ -74,10 +74,10 @@ def write_batch(batch: DataFrame, batch_id: int, curated_path: str = CURATED_PAT
         batch.unpersist()
 
 
-def start_sink(scored: DataFrame, checkpoint_path: str = CHECKPOINT_PATH, **kwargs):
+def start_sink(scored: DataFrame, checkpoint_path: str = CHECKPOINT_PATH, trigger: str = "5 seconds", **kwargs):
     """Query tên `predictions`: T26 lấy numInputRows từ StreamingQueryProgress của query này."""
     return (scored.writeStream.queryName("predictions")
                   .foreachBatch(partial(write_batch, **kwargs))
                   .option("checkpointLocation", f"{checkpoint_path}/sink")
-                  .trigger(processingTime="5 seconds")
+                  .trigger(processingTime=trigger)
                   .start())

@@ -1,0 +1,10 @@
+{
+ "rate_tx_per_s": 500,
+ "sent": 165000,
+ "kills": 10,
+ "expected_predictions": 67727,
+ "rows": 69051,
+ "lost": 0,
+ "duplicated": 1324,
+ "max_latency_s": 21.5
+}
