@@ -1,0 +1,57 @@
+{
+ "run": "20261215-163725",
+ "duration_s": 120,
+ "partitions": 3,
+ "master": "local[*]",
+ "cores": 8,
+ "results": [
+  {
+   "rate_tx_per_s": 100,
+   "throughput": 96.8,
+   "p50_latency_ms": 2548,
+   "p95_latency_ms": 4752,
+   "p50_done_latency_ms": 5218,
+   "p95_done_latency_ms": 7355,
+   "input_rows": 12000,
+   "measured_seconds": 123.9,
+   "batches": 25,
+   "avg_batch_seconds": 2.67,
+   "max_batch_seconds": 3.84,
+   "expected_predictions": 2778,
+   "lost": 0,
+   "duplicated": 0
+  },
+  {
+   "rate_tx_per_s": 1000,
+   "throughput": 972.1,
+   "p50_latency_ms": 2517,
+   "p95_latency_ms": 4754,
+   "p50_done_latency_ms": 5227,
+   "p95_done_latency_ms": 7553,
+   "input_rows": 120000,
+   "measured_seconds": 123.4,
+   "batches": 24,
+   "avg_batch_seconds": 2.73,
+   "max_batch_seconds": 3.51,
+   "expected_predictions": 47802,
+   "lost": 0,
+   "duplicated": 0
+  },
+  {
+   "rate_tx_per_s": 5000,
+   "throughput": 4669.3,
+   "p50_latency_ms": 2523,
+   "p95_latency_ms": 4766,
+   "p50_done_latency_ms": 5500,
+   "p95_done_latency_ms": 7791,
+   "input_rows": 600000,
+   "measured_seconds": 128.5,
+   "batches": 25,
+   "avg_batch_seconds": 3.03,
+   "max_batch_seconds": 4.15,
+   "expected_predictions": 261705,
+   "lost": 0,
+   "duplicated": 0
+  }
+ ]
+}

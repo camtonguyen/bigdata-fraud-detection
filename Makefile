@@ -12,7 +12,7 @@ SPARK_SUBMIT = $(COMPOSE) exec -u root -e PYTHONPATH=/opt/app -e KAFKA_BOOTSTRAP
 	--conf spark.executorEnv.PYTHONPATH=/opt/app --conf spark.jars.ivy=/tmp/.ivy2 \
 	--packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.0
 
-.PHONY: up down data topics tables train stream produce dashboard test lint issues setup setup-hooks
+.PHONY: up down data topics tables train stream produce benchmark dashboard test lint issues setup setup-hooks
 
 up:            ## Khởi động hạ tầng
 	$(COMPOSE) up -d
@@ -42,6 +42,9 @@ stream:        ## Chạy job streaming
 
 produce:       ## Phát giao dịch vào Kafka
 	$(BIN)python -m src.producer.paysim_producer --rate 200
+
+benchmark:     ## Đo throughput/latency (T26), vd: make benchmark ARGS="--rates 100 500 1000 --duration 120"
+	$(SPARK_SUBMIT) /opt/app/src/streaming/benchmark.py $(ARGS)
 
 dashboard:
 	$(BIN)python -m streamlit run src/dashboard/app.py  # python -m: thêm thư mục repo vào sys.path để import được src.*
