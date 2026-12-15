@@ -26,7 +26,7 @@ Bộ dữ liệu gồm một tệp CSV với 6.362.620 giao dịch và 11 cột,
 
 ### 3.1.2. Phân bố nhãn và loại giao dịch
 
-Chỉ 8.213 giao dịch là gian lận, chiếm 0,129 % toàn bộ dữ liệu. Gian lận chỉ xuất hiện ở hai loại giao dịch (Bảng 3.2): `TRANSFER` (4.097 vụ, tỷ lệ 0,77 %) và `CASH_OUT` (4.116 vụ, tỷ lệ 0,18 %). Điều này khớp với kịch bản gian lận của PaySim: kẻ gian chiếm quyền tài khoản, chuyển tiền sang một tài khoản trung gian rồi rút ra. Hai loại này chiếm 43,5 % số giao dịch; khi chỉ giữ hai loại, tỷ lệ gian lận tăng lên khoảng 0,30 % nhưng dữ liệu vẫn mất cân bằng rất mạnh, cứ khoảng 337 giao dịch bình thường mới có một vụ gian lận.
+Chỉ 8.213 giao dịch là gian lận, chiếm 0,129 % toàn bộ dữ liệu. Gian lận chỉ xuất hiện ở hai loại giao dịch (Bảng 3.2): `TRANSFER` (4.097 vụ, tỷ lệ 0,77 %) và `CASH_OUT` (4.116 vụ, tỷ lệ 0,18 %). Điều này khớp với kịch bản gian lận của PaySim: kẻ gian chiếm quyền tài khoản, chuyển tiền sang một tài khoản trung gian rồi rút ra. Hai loại này chiếm 43,5 % số giao dịch; khi chỉ giữ hai loại, tỷ lệ gian lận tăng lên khoảng 0,30 % nhưng dữ liệu vẫn mất cân bằng rất mạnh, cứ khoảng 336 giao dịch bình thường mới có một vụ gian lận.
 
 **Bảng 3.2. Số giao dịch và gian lận theo loại**
 
@@ -104,7 +104,7 @@ Parquet là định dạng cột, nén tốt và cho phép Spark chỉ đọc c�
 
 Vì không có nguồn giao dịch thật, producer (`src/producer/paysim_producer.py`) đóng vai hệ thống thanh toán: đọc tệp PaySim theo thứ tự `step` và gửi từng giao dịch vào topic `transactions`. Mỗi message là một đối tượng JSON gồm 11 cột gốc với đúng kiểu số, thêm mã giao dịch `tx_id` (UUID) và thời điểm `event_time`. `event_time` được tính bằng mốc bắt đầu cộng `step` giờ, với mốc luôn là 00:00 UTC, để giờ của `event_time` khớp với đặc trưng `hour_of_day` khi huấn luyện. Khóa của message là `nameOrig`, nên mọi giao dịch của cùng một tài khoản vào cùng một partition và giữ được thứ tự.
 
-Tốc độ phát được điều chỉnh bằng tham số `--rate` (giao dịch/giây). Thay vì nghỉ một khoảng cố định sau mỗi giao dịch, producer hẹn giờ gửi theo mốc thời gian từ lúc bắt đầu, nên thời gian gửi và sai số của lệnh nghỉ không bị cộng dồn và tốc độ trung bình bám sát giá trị đặt. Tốc độ này là biến điều khiển của phần đo hiệu năng (T36). Khi thử trên máy phát triển, thư viện kafka-python thuần Python giới hạn producer ở khoảng 400–950 giao dịch mỗi giây; các mức tốc độ thử nghiệm được chọn dưới ngưỡng này.
+Tốc độ phát được điều chỉnh bằng tham số `--rate` (giao dịch/giây). Thay vì nghỉ một khoảng cố định sau mỗi giao dịch, producer hẹn giờ gửi theo mốc thời gian từ lúc bắt đầu, nên thời gian gửi và sai số của lệnh nghỉ không bị cộng dồn và tốc độ trung bình bám sát giá trị đặt. Tốc độ này là biến điều khiển của phần đo hiệu năng (T26). Producer dùng thư viện kafka-python viết thuần Python nên tốc độ phát tối đa có giới hạn; mức trần này được đo ở T26 (chạy với `--rate 0`) và các mức tốc độ thử nghiệm được chọn dưới ngưỡng đó.
 
 ### 3.2.4. Job Spark Structured Streaming
 
@@ -130,7 +130,7 @@ Dashboard viết bằng Streamlit (`src/dashboard/`) gồm ba trang. Trang chín
 
 Để bốn thành viên làm song song, nhóm thống nhất trước một hợp đồng dữ liệu (`docs/data_contract.md`): định dạng message của hai topic Kafka, lược đồ ba bảng Hive, cấu trúc kho mô hình và định dạng tệp kết quả cho dashboard. Mỗi phần được phát triển với dữ liệu giả theo hợp đồng này cho tới khi phần trước hoàn thành.
 
-Mã nguồn được kiểm thử tự động bằng pytest: mô-đun đặc trưng, chia dữ liệu, producer, phân tích message trong streaming, phần ghi kết quả, các mô hình và dashboard đều có test chạy trên dữ liệu nhỏ, không cần hạ tầng. Mỗi pull request chạy GitHub Actions gồm kiểm tra phong cách mã (ruff), pytest và các bước an toàn (quét lộ khóa bí mật bằng gitleaks, kiểm tra lỗ hổng thư viện bằng pip-audit, phân tích mã bằng CodeQL). Nhánh `main` được bảo vệ: mọi thay đổi phải qua pull request và được ít nhất một thành viên khác duyệt. Tiến độ theo dõi trên GitHub Projects, mỗi task là một issue và pull request hoàn thành task sẽ tự đóng issue tương ứng.
+Mã nguồn được kiểm thử tự động bằng pytest: mô-đun đặc trưng, chia dữ liệu, producer, phân tích message trong streaming, phần ghi kết quả, các mô hình và dashboard đều có test chạy trên dữ liệu nhỏ, không cần hạ tầng. Mỗi pull request chạy GitHub Actions gồm kiểm tra phong cách mã (ruff), pytest và các bước an toàn (quét lộ khóa bí mật bằng gitleaks, kiểm tra lỗ hổng thư viện bằng pip-audit, phân tích mã bằng CodeQL). Nhánh `main` được bảo vệ: mọi thay đổi phải qua pull request và được ít nhất một thành viên khác duyệt. Tiến độ theo dõi trên một bảng GitHub Projects: mỗi task là một issue; pull request hoàn thành task ghi `Closes #<số issue>` để tự đóng issue khi merge, còn pull request mới làm một phần ghi `Refs` để issue vẫn mở.
 
 `[Bổ sung sau T27: kết quả kiểm thử end-to-end, các lỗi gặp và cách sửa]`
 

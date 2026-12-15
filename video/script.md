@@ -7,7 +7,9 @@ Lời thoại giữ thuật ngữ chuyên ngành bằng tiếng Anh, nói nguyê
 
 - `make up`, `make topics`, `make data`, `make tables`, `make train` đã chạy xong; registry đã có `v001`.
 - Mở sẵn: terminal ở thư mục repo, VS Code (mở `docs/architecture.md`), trình duyệt với HDFS UI `localhost:9870`, Spark UI `localhost:8080`.
-- Có file mẫu `data/sample/paysim_sample.csv` (xem `data/sample/README.md`) hoặc dùng file PaySim đầy đủ.
+- File mẫu `data/sample/paysim_sample.csv` không có trong repo, tạo trước khi quay (cần `make data` đã tải PaySim về `data/raw/`):
+  `head -n 10001 data/raw/PS_*.csv > data/sample/paysim_sample.csv`. Hoặc dùng file PaySim đầy đủ.
+- Trước khi quay cảnh 5, đối chiếu lại lời thoại với số mới nhất của T25 (`results/experiments/metrics.json`) và T26 (`results/benchmark/benchmark.csv`).
 - Tắt thông báo hệ điều hành, đóng tab không liên quan.
 
 ## Cảnh 1. Giới thiệu đề tài và kiến trúc (≈ 1 phút 30) – Phúc
@@ -59,16 +61,23 @@ Mỗi đoạn chỉ mở file, lướt phần chính, nói ý tưởng; không �
 
 ## Cảnh 5. Kết quả lưu trữ và phân tích (≈ 1 phút 30) – Hoà, Phúc
 
-**Màn hình:** `make tables` rồi chạy trong `spark-sql`:
+**Màn hình:** chạy `make tables` (chạy lại DDL để nhận các partition `dt` streaming vừa ghi), rồi mở `spark-sql` với cùng cấu hình Derby như `make tables`:
+```bash
+docker compose -f infra/docker-compose.yml exec -u root spark-master spark-sql \n  --conf spark.hadoop.javax.jdo.option.ConnectionURL='jdbc:derby:;databaseName=/opt/app/metastore_db;create=true' \n  --conf spark.sql.warehouse.dir=hdfs://namenode:9000/user/hive/warehouse --conf spark.jars.ivy=/tmp/.ivy2
+```
 ```sql
 SELECT dt, count(*) AS giao_dich, sum(is_fraud_pred) AS canh_bao FROM fraud.predictions GROUP BY dt;
 SELECT * FROM fraud.fraud_alerts ORDER BY alert_time DESC LIMIT 5;
 ```
+Metastore Derby nhúng chỉ cho một phiên: `make stream` đọc ghi Parquet theo đường dẫn, không mở metastore, nên vẫn để chạy được; nhưng phải thoát `spark-sql` trước khi chạy lại `make tables` (hoặc ngược lại), nếu không sẽ báo lỗi khóa `metastore_db`.
+
 Sau đó mở trang "So sánh mô hình" và "Hiệu năng hệ thống" trên dashboard.
 
 **Lời thoại:**
 > (Hoà) Kết quả được lưu thành Parquet trên HDFS, partition theo ngày, nên truy vấn theo khoảng thời gian chỉ đọc đúng phần cần thiết.
-> (Phúc) Trang so sánh đặt các model cạnh nhau với rule cũ của hệ thống. Rule cũ gần như không bắt được fraud, còn các model học máy vượt xa. Trang hiệu năng cho thấy throughput bám theo tốc độ producer và latency tăng khi tải tăng.
+> (Phúc) Trang so sánh đặt các model cạnh nhau với rule cũ `isFlaggedFraud` của hệ thống. Rule cũ chỉ bắt được chưa tới 1 % số fraud trên tập test, còn các model học máy đều đạt PR-AUC trên 0,99. Trang hiệu năng cho thấy throughput và latency ở từng mức tốc độ producer.
+
+_(Số theo bản chạy T25 ở #71: recall của rule 0,0048. Phần hiệu năng nói theo số thật của T26 khi có, ví dụ throughput có theo kịp tốc độ producer hay không.)_
 
 ## Cảnh 6. Tổng kết (≈ 45 giây) – Phúc
 
