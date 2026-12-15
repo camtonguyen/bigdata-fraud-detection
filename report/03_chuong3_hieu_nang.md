@@ -107,7 +107,7 @@ Do đó, trên cấu hình thử nghiệm, hệ thống hoạt động thoải m
 
 ### 3.4.5. Khả năng phục hồi khi job bị tắt đột ngột
 
-Nhóm mô phỏng sự cố bằng cách tắt cưỡng bức job streaming (`kill -9`) nhiều lần khi đang có tải 500 giao dịch/giây, rồi khởi động lại ngay. Tín hiệu này không cho job cơ hội dọn dẹp, giống trường hợp tiến trình bị hệ điều hành dừng hoặc máy mất điện. Producer vẫn phát liên tục trong lúc job chết. Các lần tắt cách nhau khoảng 30 giây, không chọn trước thời điểm trong micro-batch.
+Nhóm mô phỏng sự cố bằng cách tắt cưỡng bức job streaming (`kill -9`) nhiều lần khi đang có tải 500 giao dịch/giây, rồi khởi động lại ngay. Tín hiệu này không cho job cơ hội dọn dẹp, giống trường hợp tiến trình bị hệ điều hành dừng vì hết bộ nhớ. Producer vẫn phát liên tục trong lúc job chết. Các lần tắt cách nhau khoảng 30 giây, không chọn trước thời điểm trong micro-batch.
 
 **Bảng 3.14. Kết quả khi tắt đột ngột job streaming**
 
