@@ -5,12 +5,28 @@ T12 split/imbalance · T14 XGBoost · T15 Autoencoder · T16 XGBoost + ae_score 
 import json
 from pathlib import Path
 
+from py4j.protocol import Py4JError
+
 from src.common.config import CURATED_PATH, MODEL_DIR, ROOT
 from src.common.spark import get_spark
 from src.features.build_features import FEATURE_COLS, build_features
 from src.models.autoencoder import save_artifacts, train_autoencoder
 from src.models.hybrid import next_version, train_hybrid
 from src.models.sampling import split_by_step
+
+
+def stop_and_exit(spark) -> None:
+    """Dừng Spark rồi tắt JVM.
+
+    XGBoost chạy ở chế độ barrier, Spark 3.5 mở luồng "Barrier task timer" không phải daemon và không bao giờ tắt.
+    Ở master local luồng này nằm trong JVM của driver: chỉ gọi spark.stop() thì spark-submit vẫn treo sau khi train xong.
+    """
+    jvm = spark.sparkContext._jvm
+    spark.stop()
+    try:
+        jvm.java.lang.System.exit(0)
+    except (Py4JError, OSError):
+        pass  # JVM tắt trước khi kịp trả lời: đúng ý muốn
 
 
 def main() -> None:
@@ -34,6 +50,7 @@ def main() -> None:
     (ROOT / "models" / "hybrid_out").mkdir(parents=True, exist_ok=True)
     (ROOT / "models" / "hybrid_out" / f"report_{version}.json").write_text(json.dumps(report, indent=1))
     print(version, json.dumps({k: v for k, v in report.items() if k != "grid"}, indent=1))
+    stop_and_exit(spark)
 
 
 if __name__ == "__main__":

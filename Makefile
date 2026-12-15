@@ -37,8 +37,10 @@ tables:        ## Tạo bảng Hive (external, Parquet trên HDFS)
 		--conf spark.hadoop.javax.jdo.option.ConnectionURL='jdbc:derby:;databaseName=/opt/app/metastore_db;create=true' \
 		--conf spark.sql.warehouse.dir=hdfs://namenode:9000/user/hive/warehouse --conf spark.jars.ivy=/tmp/.ivy2
 
-train:         ## Huấn luyện offline
-	$(SPARK_SUBMIT) /opt/app/src/models/train.py
+# Mỗi nhân chạy một tiến trình Python nạp TensorFlow (tới ~1,5 GB): dùng hết nhân sẽ hết RAM khi Docker có 8 GB
+TRAIN_CORES ?= 2
+train:         ## Huấn luyện offline; máy nhiều RAM: make train TRAIN_CORES=4
+	$(SPARK_SUBMIT) --master 'local[$(TRAIN_CORES)]' /opt/app/src/models/train.py
 
 stream:        ## Chạy job streaming
 	$(SPARK_SUBMIT) /opt/app/src/streaming/fraud_stream.py
