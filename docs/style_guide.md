@@ -88,7 +88,7 @@ Dùng cho bảng trong báo cáo và slide (so sánh mô hình, benchmark).
 | Đơn vị | Ghi trong tiêu đề cột, ví dụ "Thời gian (s)" |
 | Chú thích | Một dòng dưới bảng, cỡ nhỏ hơn bảng một bậc |
 
-Bảng so sánh mô hình dùng chung một thứ tự ở mọi nơi, theo `docs/data_contract.md` mục 5: LR, RF, XGBoost, Autoencoder, rồi mô hình cuối. Mô hình cuối hiển thị là "XGBoost + ae_log_error" (khóa `Hybrid` trong `metrics.json`); luật cũ `Rule_isFlaggedFraud` đặt cuối bảng.
+Bảng so sánh mô hình dùng chung một thứ tự ở mọi nơi: Luật isFlaggedFraud (`Rule_isFlaggedFraud`, đường cơ sở), LR, RF, Autoencoder, XGBoost, rồi mô hình cuối. Mô hình cuối hiển thị là "XGBoost + ae_log_error" (khóa `Hybrid` trong `metrics.json`).
 
 ## 5. Xuất file và đặt tên
 
