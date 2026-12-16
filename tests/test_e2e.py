@@ -2,7 +2,7 @@
 
 Không chạy trong `make test`/CI vì cần hạ tầng đang chạy. Cách chạy:
     make up && make topics
-    make stream          # để chạy ở terminal khác; SCORE_MODE=dummy nếu registry chưa có model
+    make stream          # để chạy ở terminal khác; `make stream SCORE_MODE=dummy` để ép điểm giả
     make e2e
 Mỗi lần chạy phát 2.000 giao dịch giả với --start-time riêng ở năm 2090 trở đi, nên partition `dt`
 của lần chạy không lẫn với dữ liệu khác và chạy lại nhiều lần được.
