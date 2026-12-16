@@ -12,7 +12,7 @@ SPARK_SUBMIT = $(COMPOSE) exec -u root -e PYTHONPATH=/opt/app -e KAFKA_BOOTSTRAP
 	--conf spark.executorEnv.PYTHONPATH=/opt/app --conf spark.jars.ivy=/tmp/.ivy2 \
 	--packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.0
 
-.PHONY: up down data topics tables train stream produce dashboard test lint issues setup setup-hooks
+.PHONY: up down data topics tables train stream produce dashboard test e2e lint issues setup setup-hooks
 
 up:            ## Khởi động hạ tầng
 	$(COMPOSE) up -d
@@ -48,6 +48,9 @@ dashboard:
 
 test:
 	$(BIN)pytest -q
+
+e2e:           ## Kiểm thử end-to-end: cần make up, make topics và make stream đang chạy
+	E2E=1 $(BIN)python -m pytest -q -s tests/test_e2e.py
 
 lint:
 	$(BIN)ruff check src tests
