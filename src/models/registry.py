@@ -41,7 +41,10 @@ def score(df: DataFrame, dummy: bool = False, model_dir: str = MODEL_DIR,
     dummy=True: điểm giả để phát triển streaming/dashboard trước khi có model thật.
     """
     if dummy:
-        s = F.rand(seed=42)
+        # Băm tx_id thay vì F.rand: rand không tất định nên Spark tính lại sau khi lọc cảnh báo sẽ ra số khác (#75);
+        # băm cho cùng một điểm ở mọi lần tính, kể cả khi foreachBatch chạy lại
+        key = [F.col("tx_id")] if "tx_id" in df.columns else [F.col(c) for c in df.columns]
+        s = F.pmod(F.xxhash64(*key), F.lit(1_000_003)) / F.lit(1_000_003)
         return (df.withColumn("ae_score", s).withColumn("hybrid_score", s)
                   .withColumn("is_fraud_pred", (s > 0.99).cast("int")))
 
