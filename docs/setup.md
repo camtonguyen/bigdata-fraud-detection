@@ -53,6 +53,8 @@ Cách này chậm hơn và cần Docker đang chạy; lint (`ruff`) và hook git
 
 `make tables` tạo bảng Hive `fraud.*`; chạy lại sau khi streaming ghi dữ liệu mới để đăng ký partition. Derby chỉ cho 1 phiên truy vấn bảng cùng lúc.
 
+`make stream` tự dùng model thật nếu `models/registry/` đã có thư mục `v001`…, chưa có thì dùng điểm giả. Ép một chế độ bằng `make stream SCORE_MODE=dummy` (hoặc `model`); Makefile truyền biến này vào container qua `-e`.
+
 Giao diện:
 - HDFS NameNode: http://localhost:9870
 - Spark Master: http://localhost:8080
