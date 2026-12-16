@@ -1,7 +1,7 @@
 # Style guide (T03)
 
 Quy ước trình bày dùng chung cho sơ đồ, hình và bảng trong báo cáo, slide và dashboard.
-Bảng màu, cỡ chữ và kích thước dưới đây lấy trực tiếp từ `docs/diagrams/T03-Sơ-đồ-kiến-trúc.drawio`.
+Bảng màu, cỡ chữ và kích thước dưới đây lấy trực tiếp từ `docs/diagrams/T03-so-do-kien-truc.drawio`.
 
 ## 1. Bảng màu
 
@@ -92,9 +92,9 @@ Bảng so sánh mô hình dùng chung một thứ tự ở mọi nơi, theo `doc
 
 ## 5. Xuất file và đặt tên
 
-- Chỉnh sửa trên file nguồn `docs/diagrams/T03-Sơ-đồ-kiến-trúc.drawio`; PNG chỉ là bản xuất ra, không sửa tay.
-- Xuất PNG từ draw.io: nền trắng, phóng 200% (hoặc rộng tối thiểu 1400 px), có viền 10 px.
-- Tên file PNG: chữ thường, không dấu, nối bằng gạch ngang, theo mẫu `t<mã>-<số trang>-<mô-tả>.png`.
+- Chỉnh sửa trên file nguồn `docs/diagrams/T03-so-do-kien-truc.drawio`; PNG chỉ là bản xuất ra, không sửa tay.
+- Xuất PNG từ draw.io: nền trắng, viền 10 px, rộng tối thiểu 1400 px. Thường phóng 200%; trang nào hẹp hơn thì phóng cao hơn cho đủ 1400 px.
+- Tên file (cả `.drawio` và PNG): không dấu, không dấu cách, nối bằng gạch ngang. Mã task viết hoa (`T03`), phần còn lại viết thường. PNG theo mẫu `T<mã>-<số trang>-<mô-tả>.png`; file nguồn theo mẫu `T<mã>-<mô-tả>.drawio`.
 
 | Trang | File |
 |---|---|
@@ -106,7 +106,9 @@ Bảng so sánh mô hình dùng chung một thứ tự ở mọi nơi, theo `doc
 
 ## 6. Áp dụng cho Streamlit (T23) và biểu đồ EDA (T10)
 
-T10 (`results/figures/`) và T23 (`src/dashboard/`) dùng chung bảng màu mục 1 và cỡ chữ mục 2. Mã màu nằm ở `src/common/theme.py`; theme Streamlit nằm ở `src/dashboard/.streamlit/config.toml`.
+T10 (`results/figures/`) và T23 (`src/dashboard/`) dùng chung bảng màu mục 1 và cỡ chữ mục 2.
+
+Giá trị theme mà T23 áp dụng. `src/dashboard/.streamlit/config.toml` hiện đang là giá trị tạm (đỏ `#C0392B` làm màu chính), T23 cập nhật theo bảng này:
 
 | Khóa theme | Giá trị | Lý do |
 |---|---|---|
@@ -114,6 +116,6 @@ T10 (`results/figures/`) và T23 (`src/dashboard/`) dùng chung bảng màu mụ
 | `backgroundColor` | `#FFFFFF` | Nền trắng như sơ đồ |
 | `secondaryBackgroundColor` | `#F1EFE8` | Nền nhóm trung tính |
 | `textColor` | `#2C2C2A` | Chữ tiêu đề trong sơ đồ |
-| `redColor` | `#C0392B` | Màu gian lận, cảnh báo |
-| `font` | `sans-serif` | Gần Helvetica/Arial của sơ đồ |
-| `chartCategoricalColors` | thứ tự màu ở mục 1 | Biểu đồ nhiều nhóm |
+| `font` | `"sans serif"` | Giá trị hợp lệ của Streamlit, gần Helvetica/Arial của sơ đồ |
+
+Màu gian lận `#C0392B` dùng cho biểu đồ cảnh báo; thứ tự màu biểu đồ nhiều nhóm theo mục 1.
