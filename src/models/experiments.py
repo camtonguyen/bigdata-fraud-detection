@@ -37,7 +37,7 @@ LABELS = {"Rule_isFlaggedFraud": "Luật isFlaggedFraud", "Hybrid": "XGBoost + a
 
 
 def _collect(df: DataFrame, col: str) -> tuple[np.ndarray, np.ndarray]:
-    """(nhãn, điểm) của cả `df`. ponytail: toPandas() cả val/test (≈ 50 nghìn dòng); lấy mẫu nếu dữ liệu lớn hơn nhiều."""
+    """(nhãn, điểm) của cả `df`. Lưu ý: toPandas() cả val/test (≈ 50 nghìn dòng); lấy mẫu nếu dữ liệu lớn hơn nhiều."""
     rows = df.select(F.col(LABEL).cast("int").alias("y"), F.col(col).cast("double").alias("p")).toPandas()
     return rows["y"].to_numpy(), rows["p"].to_numpy()
 
@@ -79,7 +79,8 @@ def to_markdown(rows: list[dict], meta: dict) -> str:
             f"tỷ lệ gian lận {meta['base_rate']:.4f} (cũng là PR-AUC của mô hình đoán ngẫu nhiên).\n"
             f"Nguồn dữ liệu: {meta['source']}. Autoencoder và Hybrid: registry {meta['registry']}. "
             "Seed 42 (baseline, XGBoost, Autoencoder).\n"
-            "Luật isFlaggedFraud chỉ có điểm 0/1: PR-AUC của luật là Average Precision = Precision × Recall.\n")
+            "Luật isFlaggedFraud chỉ có điểm 0/1: PR-AUC của luật là Average Precision = Precision × Recall.\n"
+            "PR-AUC của các mô hình còn lại là `areaUnderPR` của Spark (nội suy tuyến tính), nên không so trực tiếp với dòng luật.\n")
     return head + body + note
 
 
@@ -136,7 +137,7 @@ def main() -> None:
     meta["source"] = Path(a.csv).name if a.csv else f"{CURATED_PATH}/transactions_raw"
     md = to_markdown(rows, meta)
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "metrics.json").write_text(json.dumps(rows, indent=1))
+    (OUT / "metrics.json").write_text(json.dumps(rows, indent=1) + "\n")
     (OUT / "metrics.md").write_text(md)
     print(md)
 

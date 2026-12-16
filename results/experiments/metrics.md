@@ -10,3 +10,4 @@
 Tập test: step >= 595, 51286 giao dịch TRANSFER/CASH_OUT, tỷ lệ gian lận 0.0323 (cũng là PR-AUC của mô hình đoán ngẫu nhiên).
 Nguồn dữ liệu: PS_20174392719_1491204439457_log.csv. Autoencoder và Hybrid: registry v001. Seed 42 (baseline, XGBoost, Autoencoder).
 Luật isFlaggedFraud chỉ có điểm 0/1: PR-AUC của luật là Average Precision = Precision × Recall.
+PR-AUC của các mô hình còn lại là `areaUnderPR` của Spark (nội suy tuyến tính), nên không so trực tiếp với dòng luật.
