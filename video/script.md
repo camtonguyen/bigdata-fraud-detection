@@ -63,7 +63,9 @@ Mỗi đoạn chỉ mở file, lướt phần chính, nói ý tưởng; không �
 
 **Màn hình:** chạy `make tables` (chạy lại DDL để nhận các partition `dt` streaming vừa ghi), rồi mở `spark-sql` với cùng cấu hình Derby như `make tables`:
 ```bash
-docker compose -f infra/docker-compose.yml exec -u root spark-master spark-sql \n  --conf spark.hadoop.javax.jdo.option.ConnectionURL='jdbc:derby:;databaseName=/opt/app/metastore_db;create=true' \n  --conf spark.sql.warehouse.dir=hdfs://namenode:9000/user/hive/warehouse --conf spark.jars.ivy=/tmp/.ivy2
+docker compose -f infra/docker-compose.yml exec -u root spark-master spark-sql \
+  --conf spark.hadoop.javax.jdo.option.ConnectionURL='jdbc:derby:;databaseName=/opt/app/metastore_db;create=true' \
+  --conf spark.sql.warehouse.dir=hdfs://namenode:9000/user/hive/warehouse --conf spark.jars.ivy=/tmp/.ivy2
 ```
 ```sql
 SELECT dt, count(*) AS giao_dich, sum(is_fraud_pred) AS canh_bao FROM fraud.predictions GROUP BY dt;
@@ -77,7 +79,7 @@ Sau đó mở trang "So sánh mô hình" và "Hiệu năng hệ thống" trên d
 > (Hoà) Kết quả được lưu thành Parquet trên HDFS, partition theo ngày, nên truy vấn theo khoảng thời gian chỉ đọc đúng phần cần thiết.
 > (Phúc) Trang so sánh đặt các model cạnh nhau với rule cũ `isFlaggedFraud` của hệ thống. Rule cũ chỉ bắt được chưa tới 1 % số fraud trên tập test, còn các model học máy đều đạt PR-AUC trên 0,99. Trang hiệu năng cho thấy throughput và latency ở từng mức tốc độ producer.
 
-_(Số theo bản chạy T25 ở #71: recall của rule 0,0048. Phần hiệu năng nói theo số thật của T26 khi có, ví dụ throughput có theo kịp tốc độ producer hay không.)_
+_(Số lấy từ `results/experiments/metrics.json` (T25): recall của rule 0,0048. Phần hiệu năng nói theo số thật của T26 khi có, ví dụ throughput có theo kịp tốc độ producer hay không.)_
 
 ## Cảnh 6. Tổng kết (≈ 45 giây) – Phúc
 
