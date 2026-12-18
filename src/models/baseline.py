@@ -60,7 +60,7 @@ def fit_baseline(fit: DataFrame, kind: str = "lr") -> PipelineModel:
     return make_pipeline(kind).fit(add_class_weight(fit))
 
 
-def _label_prob(model: PipelineModel, df: DataFrame) -> tuple[np.ndarray, np.ndarray]:
+def label_prob(model: PipelineModel, df: DataFrame) -> tuple[np.ndarray, np.ndarray]:
     rows = (model.transform(df)
             .select(F.col(LABEL).cast("int"), vector_to_array("probability")[1]).collect())
     a = np.array(rows, dtype="float64").reshape(-1, 2)
@@ -79,19 +79,23 @@ def choose_threshold(y: np.ndarray, p: np.ndarray) -> tuple[float, float]:
     return float(p[i]), float(f1[i])
 
 
-def evaluate(model: PipelineModel, df: DataFrame, threshold: float) -> dict:
-    """PR-AUC, ROC-AUC (không phụ thuộc ngưỡng) và Precision/Recall/F1 tại threshold."""
-    scored = model.transform(df)
-    ev = BinaryClassificationEvaluator(labelCol=LABEL, rawPredictionCol="probability")
-    y, p = _label_prob(model, df)
+def threshold_metrics(y: np.ndarray, p: np.ndarray, threshold: float) -> dict:
+    """Precision, Recall, F1 khi cảnh báo với điểm >= threshold (dùng chung cho mọi mô hình ở T13, T25)."""
     pred = p >= threshold
     tp = int((pred & (y == 1)).sum())
     precision = tp / max(int(pred.sum()), 1)
     recall = tp / max(int(y.sum()), 1)
+    return {"precision": precision, "recall": recall,
+            "f1": 2 * precision * recall / (precision + recall) if tp else 0.0}
+
+
+def evaluate(model: PipelineModel, df: DataFrame, threshold: float) -> dict:
+    """PR-AUC, ROC-AUC (không phụ thuộc ngưỡng) và Precision/Recall/F1 tại threshold."""
+    scored = model.transform(df)
+    ev = BinaryClassificationEvaluator(labelCol=LABEL, rawPredictionCol="probability")
     return {"pr_auc": ev.evaluate(scored, {ev.metricName: "areaUnderPR"}),
             "roc_auc": ev.evaluate(scored, {ev.metricName: "areaUnderROC"}),
-            "precision": precision, "recall": recall,
-            "f1": 2 * precision * recall / (precision + recall) if tp else 0.0}
+            **threshold_metrics(*label_prob(model, df), threshold)}
 
 
 def run(fit: DataFrame, val: DataFrame, test: DataFrame) -> tuple[list[dict], dict]:
@@ -99,7 +103,7 @@ def run(fit: DataFrame, val: DataFrame, test: DataFrame) -> tuple[list[dict], di
     rows, models = [], {}
     for name, kind in MODELS.items():
         model = fit_baseline(fit, kind)
-        threshold, val_f1 = choose_threshold(*_label_prob(model, val))
+        threshold, val_f1 = choose_threshold(*label_prob(model, val))
         rows.append({"model": name, **evaluate(model, test, threshold),
                      "threshold": threshold, "val_f1": val_f1})
         models[name] = model
