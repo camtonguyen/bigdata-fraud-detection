@@ -46,6 +46,10 @@ stream:        ## Chạy job streaming
 produce:       ## Phát giao dịch vào Kafka
 	$(BIN)python -m src.producer.paysim_producer --rate 200
 
+.PHONY: benchmark
+benchmark:     ## Đo throughput/latency (T26), vd: make benchmark ARGS="--rates 100 500 1000 --duration 120"
+	$(SPARK_SUBMIT) /opt/app/src/streaming/benchmark.py $(ARGS)
+
 dashboard:
 	$(BIN)python -m streamlit run src/dashboard/app.py  # python -m: thêm thư mục repo vào sys.path để import được src.*
 
