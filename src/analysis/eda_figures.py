@@ -107,12 +107,16 @@ def amount(fr, out):
         ax.hist(s, bins=bins, weights=np.full(len(s), 100 / len(s)), color=color, alpha=0.6, label=name)
         print(f"\n[amount] {name}: n={len(s)}, trung vị={s.median():.0f}, amount=0 đã loại: {n_zero[label]}")
     ax.set_xscale("log")
+    ax.set_xlim(1e2, 1e8)
     ax.set(title="Phân bố amount theo nhãn (TRANSFER, CASH_OUT)", xlabel="amount (trục log)",
            ylabel="Tỷ lệ trong từng nhóm (%)")
     fig.legend(loc="upper center", bbox_to_anchor=(0.5, 0.0), ncol=2)
     note = (f"Không vẽ giao dịch amount = 0 (gian lận: {vn(n_zero[1])}, bình thường: {vn(n_zero[0])}) "
             "vì trục log không biểu diễn được 0.")
-    fig.text(0.5, -0.08, note, ha="center", va="top", color=NEUTRAL, fontsize=12)
+    n_low = int((pos.amount < 100).sum())
+    if n_low:
+        note += f"\nTrục x bắt đầu từ 10², {vn(n_low)} giao dịch amount < 100 nằm ngoài khung."
+    fig.text(0.5, -0.1, note, ha="center", va="top", color=NEUTRAL, fontsize=12)
     save(fig, out, "amount")
 
 
