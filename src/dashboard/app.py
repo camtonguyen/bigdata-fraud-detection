@@ -83,7 +83,7 @@ def live() -> None:
               help="Tỷ lệ cảnh báo có isFraud = 1: chỉ đo được vì PaySim có nhãn, hệ thống thật không có.")
 
     m = per_minute(df)
-    fig = go.Figure(go.Bar(x=m["minute"], y=m["alerts"], marker_color="#2a78d6", marker_line_width=0,
+    fig = go.Figure(go.Bar(x=m["minute"], y=m["alerts"], marker_color="#C0392B", marker_line_width=0,
                            hovertemplate="%{x|%H:%M} UTC<br>%{y} cảnh báo<extra></extra>"))
     fig.update_layout(title="Số cảnh báo theo phút", height=260, margin={"t": 50, "b": 10},
                       xaxis_title="processed_time (UTC)", xaxis_tickformat="%H:%M", bargap=0.15)
