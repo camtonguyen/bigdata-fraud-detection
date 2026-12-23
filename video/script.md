@@ -77,9 +77,10 @@ Sau đó mở trang "So sánh mô hình" và "Hiệu năng hệ thống" trên d
 
 **Lời thoại:**
 > (Hoà) Kết quả được lưu thành Parquet trên HDFS, partition theo ngày, nên truy vấn theo khoảng thời gian chỉ đọc đúng phần cần thiết.
-> (Phúc) Trang so sánh đặt các model cạnh nhau với rule cũ `isFlaggedFraud` của hệ thống. Rule cũ chỉ bắt được chưa tới 1 % số fraud trên tập test, còn các model học máy đều đạt PR-AUC trên 0,99. Trang hiệu năng cho thấy throughput và latency ở từng mức tốc độ producer.
+> (Phúc) Trang so sánh đặt các model cạnh nhau với rule cũ `isFlaggedFraud` của hệ thống. Rule cũ chỉ bắt được chưa tới 1 % số fraud trên tập test, còn các model học máy đều đạt PR-AUC trên 0,99. Các model gần như tương đương nhau, vì feature sai lệch số dư đã tách gần hết hai lớp; trang chọn model có PR-AUC cao nhất nên đang hiện Random Forest, còn hệ thống dùng XGBoost kết hợp Autoencoder đúng như đề tài đăng ký.
+> (Phúc) Trang hiệu năng cho thấy ở cả ba mức 100, 1.000 và 5.000 giao dịch mỗi giây, throughput theo kịp producer và không mất hay trùng giao dịch nào. Latency khoảng 5 giây và gần như không đổi khi tải tăng 50 lần, vì Spark gom giao dịch thành micro-batch theo chu kỳ trigger 5 giây, nên latency do chu kỳ này quyết định chứ không do tải.
 
-_(Số lấy từ `results/experiments/metrics.json` (T25): recall của rule 0,0048. Phần hiệu năng nói theo số thật của T26 khi có, ví dụ throughput có theo kịp tốc độ producer hay không.)_
+_(Số lấy từ `results/experiments/metrics.json` (T25): recall của rule 0,0048, PR-AUC thấp nhất của model học máy là LR 0,995. Hiệu năng theo `results/benchmark/benchmark.csv` và Bảng 3.11 (T26, T36): throughput 95–96 % tốc độ phát, latency tới lúc ghi xong p50 5,1–5,5 giây, mất/trùng 0/0. "Tương đương" theo cách diễn giải ở phần thực nghiệm của Chương 3 (T35).)_
 
 ## Cảnh 6. Tổng kết (≈ 45 giây) – Phúc
 
