@@ -6,7 +6,6 @@ from src.dashboard.results import BENCHMARK_PATH, load_benchmark
 
 COLORS = ["#2a78d6", "#eb6834"]  # 2 màu đầu của bảng màu phân loại
 
-st.set_page_config(page_title="Hiệu năng hệ thống – Nhóm 9", layout="wide")
 st.title("Hiệu năng hệ thống")
 df, sample = load_benchmark()
 if sample:
