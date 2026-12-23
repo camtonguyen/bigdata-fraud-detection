@@ -40,6 +40,23 @@ Chạy trong WSL2 (Ubuntu); Makefile và script viết cho Linux/macOS nên khô
 - Trong Ubuntu: `sudo apt install make python3-venv openjdk-11-jdk`, rồi làm như phần đầu trang.
 - Nếu vẫn dùng Git Bash: chưa có `make`, và Git Bash tự đổi đường dẫn bắt đầu bằng `/` khi gọi `docker compose exec` (lỗi `No FileSystem for scheme "C"`), nên phải `export MSYS_NO_PATHCONV=1` trước.
 
+## Mô hình và đo hiệu năng (T17, T26)
+
+`make stream` ở chế độ `SCORE_MODE=auto` và `make benchmark` cần mô hình trong `models/registry/v001/` (thư mục này không commit). Có hai cách để có mô hình:
+
+- Chạy `make train` sau `make up`, `make data`. Bước này cần nhiều RAM; nếu Docker chỉ có 8 GB và `make train` bị dừng vì hết bộ nhớ (#79), dùng cách dưới.
+- Tải thư mục `v001` mà nhóm đã để trên Drive nhóm, chép vào `models/registry/v001/` (bên trong có `feature_cols.json`, `scaler.json`, `threshold.json`, `autoencoder.keras`, `xgb/`).
+
+Đo lại `results/benchmark/benchmark.csv`:
+
+```bash
+make up                # Kafka, HDFS, Spark
+make data              # tải PaySim vào data/raw
+make benchmark         # mặc định 100, 1000, 5000 tx/s, mỗi mức 120 giây, chạy nóng 30 giây (khoảng 7 phút)
+```
+
+Benchmark tự tạo topic và thư mục HDFS riêng nên không lẫn vào bảng `fraud.*`. Kết quả ghi vào `results/benchmark/benchmark.csv` (dashboard đọc file này) và `benchmark_detail.json` (có thêm độ trễ tới lúc ghi xong, tốc độ phát thực tế `offered_rate`, số giao dịch mất/trùng). Đổi tham số bằng `ARGS`, ví dụ `make benchmark ARGS="--rates 1000 --duration 60"`.
+
 ## Không muốn cài Python/Java trên máy (tùy chọn, Docker)
 
 Image `fraud-spark` đã có pyspark, xgboost, tensorflow và Java, repo được mount ở `/opt/app`. `make train` và `make stream` vốn đã chạy trong container. Chạy test trong container:

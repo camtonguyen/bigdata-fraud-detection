@@ -44,7 +44,7 @@ produce:       ## Phát giao dịch vào Kafka
 	$(BIN)python -m src.producer.paysim_producer --rate 200
 
 .PHONY: benchmark
-benchmark:     ## Đo throughput/latency (T26), vd: make benchmark ARGS="--rates 100 500 1000 --duration 120"
+benchmark:     ## Đo throughput/latency (T26), mặc định 100 1000 5000 tx/s, 120 giây mỗi mức; đổi bằng ARGS="--rates ... --duration ..."
 	$(SPARK_SUBMIT) /opt/app/src/streaming/benchmark.py $(ARGS)
 
 dashboard:

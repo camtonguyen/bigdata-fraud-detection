@@ -142,7 +142,7 @@ def run_rate(batches: Batches, topic: str, path: Path, rate: int, seconds: int, 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="Đo throughput/latency của streaming")
-    ap.add_argument("--rates", type=int, nargs="+", default=[100, 500, 1000], help="tốc độ producer (tx/s)")
+    ap.add_argument("--rates", type=int, nargs="+", default=[100, 1000, 5000], help="tốc độ producer (tx/s)")
     ap.add_argument("--duration", type=int, default=120, help="số giây phát ở mỗi tốc độ")
     ap.add_argument("--warmup", type=int, default=30, help="số giây chạy nóng ở 100 tx/s, không tính vào kết quả")
     ap.add_argument("--timeout", type=int, default=300, help="số giây đợi xử lý nốt sau khi phát xong")
