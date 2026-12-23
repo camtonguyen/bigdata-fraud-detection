@@ -57,7 +57,7 @@ Mỗi đoạn chỉ mở file, lướt phần chính, nói ý tưởng; không �
 
 **Lời thoại:**
 > Producer đọc PaySim theo đúng thứ tự thời gian và phát vào Kafka với tốc độ chỉnh được, ở đây là 200 giao dịch mỗi giây. Đây là biến điều khiển khi nhóm đo throughput và latency.
-> Dashboard tự refresh mỗi 2 giây. Mỗi dòng là một giao dịch bị cảnh báo, kèm hybrid score. Cột "gian lận thật" lấy từ nhãn của PaySim, chỉ có trong demo để mình thấy model cảnh báo đúng hay sai.
+> Dashboard tự refresh mỗi 2 giây. Mỗi dòng là một giao dịch bị cảnh báo, kèm hybrid score. Cột "gian lận thật" lấy từ nhãn của PaySim, chỉ có trong demo để thấy model cảnh báo đúng hay sai.
 
 ## Cảnh 5. Kết quả lưu trữ và phân tích (≈ 1 phút 30) – Hoà, Phúc
 
