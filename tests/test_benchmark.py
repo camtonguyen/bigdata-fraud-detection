@@ -17,6 +17,7 @@ def test_summarize():
     assert r["throughput"] == pytest.approx(100 / 12, abs=0.1)  # 100 message / (12 - 0) giây
     assert r["p50_latency_ms"] == 1000 and r["p95_latency_ms"] == 5000
     assert r["p50_done_latency_ms"] == 3000 and r["p95_done_latency_ms"] == 7000  # cộng thời gian chạy batch
+    assert r["offered_rate"] == pytest.approx(100 / 9, abs=0.1)
     assert r["lost"] == 1 and r["duplicated"] == 1
 
 

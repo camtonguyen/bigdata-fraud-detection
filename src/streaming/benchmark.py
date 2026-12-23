@@ -47,8 +47,10 @@ def summarize(rate: int, batches: list[dict], preds: list[tuple], expected: int)
     seconds = {done: min(batches, key=lambda b: abs(b["start"] - done))["seconds"] for done in {p[2] for p in preds}}
     done_latency = [(done + seconds[done] - ts) * 1000 for _, ts, done in preds]
     unique = len({p[0] for p in preds})
+    sending = max(p[1] for p in preds) - start
     return {
         "rate_tx_per_s": rate,
+        "offered_rate": round(rows / sending, 1) if sending else None,  # tốc độ phát thực tế
         "throughput": round(rows / (end - start), 1),
         "p50_latency_ms": round(percentile(latency, 50)),
         "p95_latency_ms": round(percentile(latency, 95)),
@@ -117,7 +119,7 @@ def run_rate(batches: Batches, topic: str, path: Path, rate: int, seconds: int, 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="Đo throughput/latency của streaming")
-    ap.add_argument("--rates", type=int, nargs="+", default=[100, 500, 1000], help="tốc độ producer (tx/s)")
+    ap.add_argument("--rates", type=int, nargs="+", default=[100, 1000, 5000], help="tốc độ producer (tx/s)")
     ap.add_argument("--duration", type=int, default=120, help="số giây phát ở mỗi tốc độ")
     ap.add_argument("--warmup", type=int, default=30, help="số giây chạy nóng ở 100 tx/s, không tính vào kết quả")
     ap.add_argument("--timeout", type=int, default=300, help="số giây đợi xử lý nốt sau khi phát xong")
