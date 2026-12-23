@@ -79,8 +79,10 @@ models/registry/<version>/
 
 `results/experiments/metrics.json` (T25), `model` ∈ `LR, RF, XGBoost, Autoencoder, Hybrid` (Hybrid = XGBoost dùng thêm `ae_log_error`), thêm `Rule_isFlaggedFraud` cho luật cũ `isFlaggedFraud`:
 ```json
-[{"model": "XGBoost", "pr_auc": 0.85, "roc_auc": 0.99, "precision": 0.9, "recall": 0.8, "f1": 0.85}]
+[{"model": "XGBoost", "pr_auc": 0.85, "roc_auc": 0.99, "precision": 0.9, "recall": 0.8, "f1": 0.85, "threshold": 0.5}]
 ```
+
+`threshold` là ngưỡng đã dùng để tính Precision/Recall/F1 trên tập test (max-F1 trên `val`; luật: 1.0). Dashboard có thể bỏ qua khóa này. `pr_auc` của các mô hình là `areaUnderPR` của Spark, riêng `Rule_isFlaggedFraud` là Average Precision (luật chỉ có điểm 0/1, AP = P×R + (1−R)×tỷ lệ gian lận), nên không so trực tiếp hai loại.
 
 `results/benchmark/benchmark.csv` (T26):
 ```
