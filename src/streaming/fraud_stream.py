@@ -8,7 +8,7 @@ Theo docs/data_contract.md (mục 1, 2, 4):
 """
 from pathlib import Path
 
-from pyspark.sql import DataFrame
+from pyspark.sql import DataFrame, SparkSession
 from pyspark.sql import functions as F
 from pyspark.sql.types import StringType, StructField, StructType, TimestampType
 
@@ -26,6 +26,15 @@ TX_SCHEMA = StructType(PAYSIM_SCHEMA.fields + [
 ])
 # Message thiếu hoặc sai kiểu ở các cột này (from_json trả null) thì không chấm điểm được
 REQUIRED = ["tx_id", "step", "type", "nameOrig", "amount", "oldbalanceOrg", "newbalanceOrig", "oldbalanceDest", "newbalanceDest"]
+
+
+def read_kafka(spark: SparkSession, topic: str = TOPIC_TX) -> DataFrame:
+    return (spark.readStream.format("kafka")
+            .option("kafka.bootstrap.servers", KAFKA_BOOTSTRAP)
+            .option("subscribe", topic)
+            .option("startingOffsets", "latest")
+            .option("failOnDataLoss", "false")
+            .load())
 
 
 def parse_transactions(raw: DataFrame) -> DataFrame:
@@ -53,16 +62,9 @@ def score_stream(tx: DataFrame, dummy: bool) -> DataFrame:
 def main() -> None:
     spark = get_spark("fraud-stream")
     spark.conf.set("spark.sql.session.timeZone", "UTC")  # contract: thời gian UTC
-    raw = (spark.readStream.format("kafka")
-           .option("kafka.bootstrap.servers", KAFKA_BOOTSTRAP)
-           .option("subscribe", TOPIC_TX)
-           .option("startingOffsets", "latest")
-           .option("failOnDataLoss", "false")
-           .load())
-
     dummy = use_dummy()
     print(f"[fraud-stream] score mode: {'dummy' if dummy else 'model'}")
-    scored = score_stream(parse_transactions(raw), dummy=dummy)
+    scored = score_stream(parse_transactions(read_kafka(spark)), dummy=dummy)
 
     start_sink(scored).awaitTermination()
 
