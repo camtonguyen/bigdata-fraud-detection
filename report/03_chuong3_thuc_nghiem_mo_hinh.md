@@ -1,6 +1,6 @@
 # CHƯƠNG 3. THỰC NGHIỆM (phần so sánh mô hình – T35)
 
-> Bản nháp phần thực nghiệm so sánh mô hình của Chương 3 (Tố), ghép sau phần mô tả dữ liệu và xây dựng hệ thống (T34) và trước phần hiệu năng hệ thống (T36). Số liệu lấy từ `results/experiments/metrics.json` và `metrics.md` (T25, `python -m src.models.experiments`); hình vẽ bằng `python -m src.analysis.exp_figures`. Số mục là tạm, chờ dàn trang (T38).
+> Bản nháp phần thực nghiệm so sánh mô hình của Chương 3 (Tố), ghép sau phần mô tả dữ liệu và xây dựng hệ thống (T34) và trước phần hiệu năng hệ thống (T36). Số liệu lấy từ `results/experiments/metrics.json` và `metrics.md` (T25, `python -m src.models.experiments`); hình vẽ bằng `python -m src.analysis.exp_figures --positives 1654`. Số mục là tạm, chờ dàn trang (T38).
 
 ## 3.3. So sánh các mô hình
 
@@ -52,7 +52,7 @@ Năm mô hình được so sánh cùng với luật cũ `isFlaggedFraud`: Logist
 
 **Autoencoder đứng riêng vẫn dùng được nhưng yếu hơn mô hình có giám sát.** Autoencoder chỉ học từ giao dịch bình thường, không dùng nhãn, mà vẫn đạt PR-AUC 0,9975 và ROC-AUC 0,9999. Đổi lại, tại ngưỡng đã chọn mô hình bỏ sót 49 vụ (Recall 0,9704), nhiều nhất trong các mô hình học máy. Kết quả này cho thấy phát hiện bất thường là hướng khả thi khi thiếu nhãn, còn khi đã có nhãn thì mô hình có giám sát bắt được nhiều vụ hơn.
 
-**Lựa chọn cho hệ thống.** Luồng streaming dùng Hybrid vì đề tài đăng ký kết hợp XGBoost với Autoencoder và Hybrid cho kết quả ngang các mô hình tốt nhất: không bỏ sót vụ nào trên tập kiểm tra với 9 cảnh báo nhầm. Trang so sánh trên dashboard chọn mô hình tốt nhất theo PR-AUC nên sẽ hiển thị RF; hai điều này không mâu thuẫn vì chênh lệch giữa chúng nằm trong mức nhiễu nói trên.
+**Lựa chọn cho hệ thống.** Luồng streaming dùng Hybrid vì đề tài đăng ký kết hợp XGBoost với Autoencoder, không phải vì Hybrid tốt hơn. Theo bảng 3.y, RF không kém Hybrid ở số vụ bỏ sót (cùng 0) và còn ít cảnh báo nhầm hơn (3 so với 9). Trang so sánh trên dashboard chọn mô hình tốt nhất theo PR-AUC nên hiển thị RF, điều này nhất quán với bảng kết quả. Chênh lệch giữa RF và Hybrid nhỏ, nằm trong mức nhiễu nói trên, nên việc giữ Hybrid không làm giảm đáng kể chất lượng cảnh báo.
 
 ### 3.3.4. Hạn chế của thực nghiệm
 

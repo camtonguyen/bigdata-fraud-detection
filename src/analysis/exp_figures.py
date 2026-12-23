@@ -1,7 +1,7 @@
 """T35: vẽ hình so sánh mô hình từ results/experiments/metrics.json theo docs/style_guide.md.
 
-Chạy: python -m src.analysis.exp_figures
-Số vụ bỏ sót / báo nhầm suy ra từ Recall, Precision và số vụ gian lận của tập test (mặc định 1654).
+Chạy: python -m src.analysis.exp_figures --positives 1654
+Số vụ bỏ sót / báo nhầm suy ra từ Recall, Precision và số vụ gian lận của tập test (bắt buộc `--positives 1654`, lấy từ metrics.md).
 """
 import argparse
 import json
@@ -25,7 +25,7 @@ def counts(m, positives):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--positives", type=int, default=1654, help="số vụ gian lận trong tập test")
+    ap.add_argument("--positives", type=int, required=True, help="số vụ gian lận trong tập test")
     a = ap.parse_args()
     ms = json.loads((ROOT / "results/experiments/metrics.json").read_text())
     ms = [m for m in ms if m["model"] != "Rule_isFlaggedFraud"]  # luật bỏ sót 1.646 vụ, làm hỏng thang trục
@@ -44,7 +44,9 @@ def main():
     ax.set_title(f"Số vụ bỏ sót và báo nhầm trên {vn(a.positives)} vụ gian lận của tập test")
     ax.legend(loc="upper left")
     out = ROOT / "results/figures"
+    out.mkdir(parents=True, exist_ok=True)
     fig.savefig(out / "exp_bo-sot-bao-nham.png", bbox_inches="tight", pad_inches=0.1)
+    plt.close(fig)
     print(dict(zip(names, zip(fn, fp))))
 
 
