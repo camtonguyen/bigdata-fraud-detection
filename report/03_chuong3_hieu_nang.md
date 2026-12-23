@@ -37,6 +37,7 @@ Producer phát ở ba mức 100, 1.000 và 5.000 giao dịch/giây, mỗi lượ
 
 | Chỉ số | 100 gd/giây | 1.000 gd/giây | 5.000 gd/giây |
 |---|---|---|---|
+| Tốc độ phát thực tế (gd/giây) | 100,1 | 1.000,9 | 5.004,5 |
 | Thông lượng (gd/giây) | 96,2 (95,7–96,8) | 963,4 (943,7–976,1) | 4.770,3 (4.671,0–4.831,3) |
 | Độ trễ tới lúc bắt đầu xử lý, p50 (giây) | 2,64 | 2,49 | 2,52 |
 | Độ trễ tới lúc bắt đầu xử lý, p95 (giây) | 4,77 | 4,74 | 4,76 |
@@ -50,7 +51,7 @@ Producer phát ở ba mức 100, 1.000 và 5.000 giao dịch/giây, mỗi lượ
 
 **Hình 3.10. Độ trễ p50 và p95 theo tốc độ producer (chu kỳ trigger 5 giây)**
 
-Số giao dịch được chấm điểm nhỏ hơn số đã gửi vì hệ thống chỉ chấm hai loại `TRANSFER` và `CASH_OUT`; các loại còn lại được đọc rồi loại ở bước tạo đặc trưng.
+Tốc độ phát thực tế của producer, bằng số message đã gửi chia cho khoảng thời gian giữa message đầu tiên và cuối cùng có trong kết quả (theo `kafka_ts`), lệch không quá 0,1 % so với tốc độ đặt, nên producer phát đủ tải ở cả ba mức. Số giao dịch được chấm điểm nhỏ hơn số đã gửi vì hệ thống chỉ chấm hai loại `TRANSFER` và `CASH_OUT`; các loại còn lại được đọc rồi loại ở bước tạo đặc trưng.
 
 Thông lượng đạt khoảng 95–96 % tốc độ phát ở cả ba mức. Phần chênh lệch không phải do hệ thống tụt lại mà do cách tính: thời gian đo gồm cả vài giây xử lý các giao dịch cuối sau khi producer đã dừng. Ba lần đo cho kết quả gần nhau, độ trễ tới lúc ghi xong chênh nhau không quá 0,2 giây.
 
@@ -101,7 +102,7 @@ Kết quả đúng với dự đoán. Giảm chu kỳ từ 5 xuống 1 giây là
 
 Dấu hiệu quá tải là thời gian xử lý một micro-batch vượt chu kỳ trigger, vì khi đó giao dịch mới đến nhanh hơn tốc độ hệ thống dọn xong phần cũ. Hình 3.12 cho thấy ba vùng. Tới 10.000 giao dịch/giây, mọi micro-batch đều xong trong chu kỳ và độ trễ gần như ở mức tải thấp. Từ 15.000 đến 20.000, thời gian trung bình tiến sát 5 giây và một số micro-batch đã vượt chu kỳ. Ở 30.000, micro-batch mất trung bình 8,72 giây, độ trễ p50 tăng gần gấp ba so với tải thông thường.
 
-Do đó, trên cấu hình thử nghiệm, hệ thống hoạt động thoải mái tới khoảng 10.000 giao dịch/giây và đạt giới hạn của chu kỳ 5 giây ở khoảng 20.000 giao dịch/giây. Khi quá tải, hệ thống chậm đi chứ không mất dữ liệu: các giao dịch chưa kịp xử lý nằm chờ trong Kafka và vẫn được xử lý hết sau đó. Đây là lợi ích trực tiếp của việc đặt Kafka giữa nguồn phát và bộ xử lý.
+Do đó, trên cấu hình thử nghiệm, hệ thống hoạt động thoải mái tới khoảng 10.000 giao dịch/giây. Khoảng 20.000 giao dịch/giây là mốc thời gian xử lý một micro-batch bắt đầu vượt chu kỳ 5 giây (trung bình 4,95 giây, lớn nhất 6,02 giây), tức hệ thống bắt đầu tụt lại so với nguồn phát; ở mốc này thông lượng đo được là 17.613 giao dịch/giây. Thông lượng lớn nhất đo được là khoảng 24.650 giao dịch/giây ở mức phát 30.000, nhưng khi đó độ trễ tới lúc ghi xong p50 đã tăng lên 14,4 giây, nên đây không phải mức nên vận hành lâu dài. Khi quá tải, hệ thống chậm đi chứ không mất dữ liệu: các giao dịch chưa kịp xử lý nằm chờ trong Kafka và vẫn được xử lý hết sau đó. Đây là lợi ích trực tiếp của việc đặt Kafka giữa nguồn phát và bộ xử lý.
 
 Để dễ hình dung, bộ PaySim có 6,36 triệu giao dịch trong một tháng mô phỏng, trung bình khoảng 2,4 giao dịch/giây.
 
@@ -130,7 +131,7 @@ Hai bản ghi của cùng một giao dịch có điểm số và kết luận gi
 
 ### 3.4.6. Đánh giá chung và hạn chế
 
-Bốn câu hỏi đặt ra ở đầu mục được trả lời như sau. Hệ thống xử lý ổn định ở mọi mức tải thông thường đã thử, với độ trễ điển hình khoảng 5 giây tính tới lúc có kết quả. Độ trễ do chu kỳ trigger và chi phí cố định của micro-batch quyết định, không phải do khối lượng dữ liệu hay mô hình phải xử lý nhiều giao dịch. Giới hạn tải nằm ở khoảng 20.000 giao dịch/giây trên một máy. Khi job bị tắt đột ngột, hệ thống không mất giao dịch nào, nhưng có thể ghi trùng một micro-batch và cần lọc theo `tx_id` khi truy vấn.
+Bốn câu hỏi đặt ra ở đầu mục được trả lời như sau. Hệ thống xử lý ổn định ở mọi mức tải thông thường đã thử, với độ trễ điển hình khoảng 5 giây tính tới lúc có kết quả. Độ trễ do chu kỳ trigger và chi phí cố định của micro-batch quyết định, không phải do khối lượng dữ liệu hay mô hình phải xử lý nhiều giao dịch. Trên một máy, hệ thống bắt đầu không theo kịp chu kỳ 5 giây ở khoảng 20.000 giao dịch/giây, và thông lượng lớn nhất đo được là khoảng 24.650 giao dịch/giây với độ trễ tăng gần gấp ba. Khi job bị tắt đột ngột, hệ thống không mất giao dịch nào, nhưng có thể ghi trùng một micro-batch và cần lọc theo `tx_id` khi truy vấn.
 
 Độ trễ này phù hợp với việc cảnh báo sớm để nhân viên kiểm tra hoặc tạm khóa giao dịch tiếp theo, nhưng chưa đủ nhanh để chặn một giao dịch ngay lúc khách hàng đang thanh toán. Hướng cải thiện có cơ sở nhất từ số liệu là giảm chi phí cố định của micro-batch, chẳng hạn giữ mô hình Autoencoder trong bộ nhớ thay vì nạp lại ở mỗi micro-batch, hoặc đặt checkpoint trên hệ lưu trữ nhanh hơn. Hai cách này chưa được kiểm chứng bằng thực nghiệm.
 
@@ -149,3 +150,5 @@ KILLS=5 SECONDS_SENT=180 bash scripts/recovery_test.sh
 KILLS=10 SECONDS_SENT=330 bash scripts/recovery_test.sh
 .venv/bin/python scripts/plot_benchmark.py
 ```
+
+Hai lệnh `recovery_test.sh` ghi kết quả ra `recovery_5_kills.json` và `recovery_10_kills.json`. Trên Windows, thay `.venv/bin/python` bằng `.venv/Scripts/python`, với script thì đặt biến `PY`, ví dụ `PY=.venv/Scripts/python KILLS=5 SECONDS_SENT=180 bash scripts/recovery_test.sh`.

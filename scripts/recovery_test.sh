@@ -2,11 +2,12 @@
 # T36 (Hoà) — Tắt đột ngột (kill -9) job streaming nhiều lần khi đang có tải, chạy lại từ checkpoint,
 # rồi đếm số giao dịch mất/trùng. Dùng topic và thư mục HDFS riêng. Cần make up và model trong registry.
 # Dùng: bash scripts/recovery_test.sh   (RATE=500 SECONDS_SENT=180 KILLS=5 để đổi tham số)
+# Kết quả: results/benchmark/recovery_${KILLS}_kills.json
 set -euo pipefail
 RATE=${RATE:-500}; SECONDS_SENT=${SECONDS_SENT:-180}; KILLS=${KILLS:-5}
 TOTAL=$((RATE * SECONDS_SENT)); RUN=$(date +%Y%m%d-%H%M%S)
 BASE=hdfs://namenode:9000/recovery/$RUN; TX=recovery-tx-$RUN; ALERTS=recovery-alerts-$RUN
-LOG=$(mktemp -d); PY=.venv/bin/python
+LOG=$(mktemp -d); PY=${PY:-.venv/bin/python}  # Windows: PY=.venv/Scripts/python
 CSV=$(ls data/raw/*.csv | head -n1)
 C="docker compose -f infra/docker-compose.yml"
 kafka() { $C exec -T kafka "$@"; }
@@ -58,5 +59,6 @@ print(json.dumps({"rate_tx_per_s": int(os.environ["RATE"]), "sent": total, "kill
                   "expected_predictions": expected, "rows": rows, "lost": expected - ids, "duplicated": rows - ids,
                   "max_latency_s": round(p.select(wait).first()[0], 1)}, indent=1))
 P
-mv "$LOG/recovery.json" results/benchmark/recovery.json
-cat results/benchmark/recovery.json
+OUT=results/benchmark/recovery_${KILLS}_kills.json
+mv "$LOG/recovery.json" "$OUT"
+cat "$OUT"
