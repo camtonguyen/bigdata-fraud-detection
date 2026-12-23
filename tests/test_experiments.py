@@ -40,7 +40,7 @@ def test_rule_metrics_uses_average_precision_not_interpolated_area(spark):  # no
                                "isFraud int, isFlaggedFraud int")  # int như cột thật
     m = rule_metrics(df)
     assert m["precision"] == 1.0 and math.isclose(m["recall"], 0.25) and math.isclose(m["f1"], 0.4)
-    assert math.isclose(m["pr_auc"], 0.25)  # Average Precision, không phải diện tích nội suy của Spark
+    assert math.isclose(m["pr_auc"], 0.75)  # AP = 0,25×1 + 0,75×(4/6); không phải 0,25 hay diện tích nội suy của Spark
     assert math.isclose(m["roc_auc"], 0.625)  # (1 + TPR - FPR) / 2
 
 

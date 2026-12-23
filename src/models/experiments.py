@@ -54,9 +54,11 @@ def evaluate_score(df: DataFrame, col: str, threshold: float) -> dict:
 
 def rule_metrics(df: DataFrame, col: str = "isFlaggedFraud") -> dict:
     """Luật chỉ có điểm 0/1. `areaUnderPR` của Spark nội suy từ điểm (Recall 0, Precision 1) nên thổi phồng
-    (≈ 0,5 dù Recall < 1 %): thay bằng Average Precision (bậc thang) = Precision × Recall với điểm nhị phân."""
+    (≈ 0,5 dù Recall < 1 %): thay bằng Average Precision (bậc thang). Ngoài điểm ngưỡng 1 (Precision P, Recall R)
+    còn ngưỡng 0 (Recall 1, Precision = tỷ lệ gian lận): AP = P×R + (1−R)×base_rate."""
     m = evaluate_score(df, col, 1.0)
-    return {**m, "pr_auc": m["precision"] * m["recall"], "threshold": 1.0}
+    base = df.agg(F.mean(F.col(LABEL).cast("double"))).first()[0]
+    return {**m, "pr_auc": m["precision"] * m["recall"] + (1 - m["recall"]) * base, "threshold": 1.0}
 
 
 def score_threshold(df: DataFrame, col: str) -> float:
@@ -79,7 +81,7 @@ def to_markdown(rows: list[dict], meta: dict) -> str:
             f"tỷ lệ gian lận {meta['base_rate']:.4f} (cũng là PR-AUC của mô hình đoán ngẫu nhiên).\n"
             f"Nguồn dữ liệu: {meta['source']}. Autoencoder và Hybrid: registry {meta['registry']}. "
             "Seed 42 (baseline, XGBoost, Autoencoder).\n"
-            "Luật isFlaggedFraud chỉ có điểm 0/1: PR-AUC của luật là Average Precision = Precision × Recall.\n"
+            "Luật isFlaggedFraud chỉ có điểm 0/1: PR-AUC của luật là Average Precision = Precision × Recall + (1 − Recall) × tỷ lệ gian lận (tính cả ngưỡng 0).\n"
             "PR-AUC của các mô hình còn lại là `areaUnderPR` của Spark (nội suy tuyến tính), nên không so trực tiếp với dòng luật.\n")
     return head + body + note
 
