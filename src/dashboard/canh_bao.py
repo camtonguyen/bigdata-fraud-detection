@@ -100,7 +100,7 @@ def live() -> None:
             "type": "Loại", "nameOrig": "TK gửi", "nameDest": "TK nhận",
             "amount": st.column_config.NumberColumn("Số tiền", format="%,.0f"),
             "hybrid_score": st.column_config.ProgressColumn("Điểm hybrid", min_value=0.0, max_value=1.0,
-                                                            format="%.2f"),
+                                                            format="%.2f", color="#C0392B"),
             "ae_score": st.column_config.NumberColumn("ae_score", format="%.2f"),
             "isFraud": st.column_config.CheckboxColumn("Gian lận thật"),
             "tx_id": "tx_id",
