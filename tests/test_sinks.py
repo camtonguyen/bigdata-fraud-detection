@@ -9,7 +9,9 @@ import pytest
 
 pytest.importorskip("pyspark")
 from pyspark.sql import SparkSession
+from pyspark.sql import functions as F
 
+from src.models.registry import score
 from src.streaming.sinks import (
     ALERT_FIELDS,
     alert_messages,
@@ -81,3 +83,14 @@ def test_write_batch_writes_parquet(spark, scored, tmp_path):
     alerts = spark.read.parquet(str(tmp_path / "fraud_alerts"))
     assert pred.count() == 2 and alerts.count() == 1
     assert (tmp_path / "predictions" / "dt=2026-01-01").is_dir()
+
+
+def test_dummy_score_consistent_after_alert_filter(spark):
+    """#75: ở chế độ giả, cảnh báo sau khi lọc phải giữ đúng điểm đã quyết định cảnh báo."""
+    df = spark.range(20000).select(F.concat(F.lit("tx-"), F.col("id").cast("string")).alias("tx_id"))
+    scored = score(df.repartition(4), dummy=True)
+    alerts = alerts_only(scored.repartition(3)).collect()
+    assert 100 < len(alerts) < 300  # khoảng 1% giao dịch
+    assert all(r["hybrid_score"] > 0.99 and r["hybrid_score"] == r["ae_score"] for r in alerts)
+    again = {r["tx_id"]: r["hybrid_score"] for r in score(df.repartition(7), dummy=True).collect()}
+    assert all(again[r["tx_id"]] == r["hybrid_score"] for r in alerts)  # cùng tx_id luôn cùng điểm
