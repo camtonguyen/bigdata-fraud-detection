@@ -1,7 +1,7 @@
-# T23 (Vy) — chỉnh theo style guide
+# T23 (Vy) — theme theo docs/style_guide.md mục 6
 [theme]
-primaryColor = "#C0392B"
+primaryColor = "#0F6E56"
 backgroundColor = "#FFFFFF"
-secondaryBackgroundColor = "#F2F4F8"
-textColor = "#1F2937"
+secondaryBackgroundColor = "#F1EFE8"
+textColor = "#2C2C2A"
 font = "sans serif"
