@@ -45,7 +45,7 @@ Mỗi đoạn chỉ mở file, lướt phần chính, nói ý tưởng; không �
 ### 3c. Streaming job và sink (Hoà, ≈ 1 phút 30) – `src/streaming/fraud_stream.py`, `sinks.py`
 > Spark đọc Kafka theo từng micro-batch, parse JSON theo data contract, gọi đúng module feature ở trên rồi chấm điểm bằng model mới nhất trong registry.
 > Một query duy nhất ghi ra hai nơi: mọi giao dịch đã chấm điểm vào bảng predictions, giao dịch bị cảnh báo vào bảng fraud_alerts và topic fraud-alerts.
-> Checkpoint lưu trên HDFS, nên khi job dừng và chạy lại thì Spark đọc tiếp từ offset đã xử lý, không mất dữ liệu.
+> Checkpoint lưu trên HDFS, nên khi job dừng và chạy lại, Spark đọc tiếp từ offset đã xử lý. Nhóm đã thử tắt đột ngột job 10 lần: không mất giao dịch nào; có một micro-batch bị ghi lại hai lần, nhưng điểm giống hệt nhau và lọc theo mã giao dịch là hết. Đây là đảm bảo at-least-once.
 
 ## Cảnh 4. Chạy end-to-end (≈ 2 phút 30) – Phúc
 
@@ -77,9 +77,10 @@ Sau đó mở trang "So sánh mô hình" và "Hiệu năng hệ thống" trên d
 
 **Lời thoại:**
 > (Hoà) Kết quả được lưu thành Parquet trên HDFS, partition theo ngày, nên truy vấn theo khoảng thời gian chỉ đọc đúng phần cần thiết.
-> (Phúc) Trang so sánh đặt các model cạnh nhau với rule cũ `isFlaggedFraud` của hệ thống. Rule cũ chỉ bắt được chưa tới 1 % số fraud trên tập test, còn các model học máy đều đạt PR-AUC trên 0,99. Trang hiệu năng cho thấy throughput và latency ở từng mức tốc độ producer.
+> (Hoà) Về hiệu năng: ở 100, 1.000 và 5.000 giao dịch mỗi giây, hệ thống xử lý kịp toàn bộ, không mất, không trùng. Độ trễ tới lúc có kết quả khoảng 5 giây, chủ yếu do chu kỳ micro-batch 5 giây chứ không do model. Trên một máy, hệ thống bắt đầu không theo kịp ở khoảng 20.000 giao dịch mỗi giây; khi quá tải thì chậm đi chứ không mất dữ liệu vì giao dịch còn nằm chờ trong Kafka.
+> (Phúc) Trang so sánh đặt các model cạnh nhau với rule cũ `isFlaggedFraud` của hệ thống. Rule cũ chỉ bắt được chưa tới 1 % số fraud trên tập test, còn các model học máy đều đạt PR-AUC trên 0,99. Các model gần như tương đương nhau, vì feature sai lệch số dư đã tách gần hết hai lớp; trang chọn model có PR-AUC cao nhất nên đang hiện Random Forest, còn hệ thống dùng XGBoost kết hợp Autoencoder đúng như đề tài đăng ký.
 
-_(Số lấy từ `results/experiments/metrics.json` (T25): recall của rule 0,0048. Phần hiệu năng nói theo số thật của T26 khi có, ví dụ throughput có theo kịp tốc độ producer hay không.)_
+_(Số lấy từ `results/experiments/metrics.json` (T25): recall của rule 0,0048, PR-AUC thấp nhất của model học máy là LR 0,995. Hiệu năng theo `results/benchmark/benchmark.csv` và mục 3.4 Chương 3 (T26, T36): throughput 95–96 % tốc độ phát, latency tới lúc ghi xong p50 5,1–5,5 giây, mất/trùng 0/0, bắt đầu không theo kịp chu kỳ 5 giây ở khoảng 20.000 giao dịch/giây; thử tắt đột ngột ở Bảng 3.14. "Tương đương" theo cách diễn giải ở phần thực nghiệm của Chương 3 (T35). Lời thoại của Hoà ở cảnh 3c, 5 do Hoà gợi ý ở #91.)_
 
 ## Cảnh 6. Tổng kết (≈ 45 giây) – Phúc
 
