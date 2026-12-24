@@ -120,9 +120,9 @@ Luồng huấn luyện (`src/models/train.py`) đọc bảng `transactions_raw`,
 
 ### 3.2.6. Dashboard
 
-Dashboard viết bằng Streamlit (`src/dashboard/`) gồm ba trang. Trang chính đọc topic `fraud-alerts` và tự làm mới mỗi 2 giây: bốn chỉ số (số cảnh báo trong phiên, tổng tiền nghi gian lận, điểm trung bình, tỷ lệ cảnh báo đúng theo nhãn PaySim), biểu đồ số cảnh báo theo phút và bảng 50 cảnh báo mới nhất. Trang "So sánh mô hình" đọc `results/experiments/metrics.json` để vẽ PR-AUC, ROC-AUC, Precision, Recall, F1 của các mô hình và luật cũ; trang "Hiệu năng hệ thống" đọc `results/benchmark/benchmark.csv` để vẽ throughput và độ trễ p50, p95 theo tốc độ producer. Khi chưa có Kafka hoặc chưa có kết quả, dashboard dùng dữ liệu giả cùng định dạng và ghi rõ trên giao diện, nhờ đó phần giao diện được phát triển song song với phần xử lý.
+Dashboard viết bằng Streamlit (`src/dashboard/`) gồm ba trang, chọn ở menu bên trái. Trang mặc định "Cảnh báo real-time" đọc topic `fraud-alerts` và tự làm mới mỗi 2 giây: bốn chỉ số (số cảnh báo trong phiên, tổng tiền nghi gian lận, điểm trung bình, tỷ lệ cảnh báo đúng theo nhãn PaySim), biểu đồ số cảnh báo theo phút và bảng 50 cảnh báo mới nhất. Trang "So sánh mô hình" đọc `results/experiments/metrics.json` để vẽ PR-AUC, ROC-AUC, Precision, Recall, F1 của các mô hình và luật cũ; trang "Hiệu năng hệ thống" đọc `results/benchmark/benchmark.csv` để vẽ throughput và độ trễ p50, p95 theo tốc độ producer. Khi chưa có Kafka hoặc chưa có kết quả, dashboard dùng dữ liệu giả cùng định dạng và ghi rõ trên giao diện, nhờ đó phần giao diện được phát triển song song với phần xử lý.
 
-`[Hình 3.7: trang chính của dashboard khi hệ thống chạy end-to-end – T27]`
+`[Hình 3.7: trang cảnh báo real-time của dashboard khi hệ thống chạy end-to-end – T27]`
 `[Hình 3.8: trang so sánh mô hình – sau T25]`
 `[Hình 3.9: trang hiệu năng hệ thống – sau T26]`
 
