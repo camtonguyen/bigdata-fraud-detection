@@ -1,0 +1,27 @@
+{
+ "run": "20261215-171742",
+ "duration_s": 120,
+ "trigger": "2 seconds",
+ "partitions": 3,
+ "master": "local[*]",
+ "cores": 8,
+ "results": [
+  {
+   "rate_tx_per_s": 1000,
+   "offered_rate": 1000.9,
+   "throughput": 971.1,
+   "p50_latency_ms": 1216,
+   "p95_latency_ms": 2537,
+   "p50_done_latency_ms": 3679,
+   "p95_done_latency_ms": 5113,
+   "input_rows": 120000,
+   "measured_seconds": 123.6,
+   "batches": 50,
+   "avg_batch_seconds": 2.46,
+   "max_batch_seconds": 3.39,
+   "expected_predictions": 47802,
+   "lost": 0,
+   "duplicated": 0
+  }
+ ]
+}

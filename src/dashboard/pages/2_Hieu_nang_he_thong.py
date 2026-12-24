@@ -4,9 +4,8 @@ import streamlit as st
 
 from src.dashboard.results import BENCHMARK_PATH, load_benchmark
 
-COLORS = ["#2a78d6", "#eb6834"]  # 2 màu đầu của bảng màu phân loại
+COLORS = ["#0F6E56", "#534AB7"]  # 2 màu đầu của bảng màu phân loại
 
-st.set_page_config(page_title="Hiệu năng hệ thống – Nhóm 9", layout="wide")
 st.title("Hiệu năng hệ thống")
 df, sample = load_benchmark()
 if sample:
@@ -32,7 +31,7 @@ def layout(fig: go.Figure, title: str, ytitle: str) -> go.Figure:
 
 x = df["rate_tx_per_s"]
 tp = go.Figure([
-    go.Scatter(name="Theo kịp producer", x=x, y=x, mode="lines", line={"color": "#9a9893", "width": 2, "dash": "dash"},
+    go.Scatter(name="Theo kịp producer", x=x, y=x, mode="lines", line={"color": "#888780", "width": 2, "dash": "dash"},
                hovertemplate="%{y:,.0f} tx/s<extra>lý tưởng</extra>"),
     go.Scatter(name="Throughput đo được", x=x, y=df["throughput"], mode="lines+markers",
                line={"color": COLORS[0], "width": 2}, marker={"size": 9},
