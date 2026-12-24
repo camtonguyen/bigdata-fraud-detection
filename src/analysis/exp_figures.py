@@ -41,7 +41,7 @@ def main():
         ax.bar_label(bars, labels=[vn(b.get_height()) for b in bars], padding=3, color="#5F5E5A")
     ax.set_xticks(list(x), names)
     ax.set_ylabel("Số giao dịch trên tập test")
-    ax.set_title(f"Số vụ bỏ sót và báo nhầm trên {vn(a.positives)} vụ gian lận của tập test")
+    ax.set_title(f"Số vụ bỏ sót và báo nhầm trên tập test ({vn(a.positives)} vụ gian lận)")
     ax.legend(loc="upper left")
     out = ROOT / "results/figures"
     out.mkdir(parents=True, exist_ok=True)
