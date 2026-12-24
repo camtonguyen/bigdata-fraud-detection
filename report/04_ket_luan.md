@@ -2,7 +2,7 @@
 
 ## Kết quả đạt được
 
-Đề tài đã xây dựng được hệ thống phát hiện gian lận giao dịch thanh toán di động gồm đầy đủ các khâu: producer phát lại giao dịch, Kafka tiếp nhận, Spark Structured Streaming tạo đặc trưng và chấm điểm, HDFS và Hive lưu kết quả, Streamlit hiển thị cảnh báo. Huấn luyện và suy luận dùng chung mô-đun đặc trưng và cùng một cách tính lỗi tái tạo của Autoencoder; luồng streaming chấm điểm và áp ngưỡng cảnh báo qua hàm score()
+Đề tài đã xây dựng được hệ thống phát hiện gian lận giao dịch thanh toán di động gồm đầy đủ các khâu: producer phát lại giao dịch, Kafka tiếp nhận, Spark Structured Streaming tạo đặc trưng và chấm điểm, HDFS và Hive lưu kết quả, Streamlit hiển thị cảnh báo. Huấn luyện và suy luận dùng chung mô-đun đặc trưng và cùng một cách tính lỗi tái tạo của Autoencoder; luồng streaming chấm điểm và áp ngưỡng cảnh báo qua hàm score().
 
 Về mô hình, mọi phương án học máy đều vượt xa luật `isFlaggedFraud`, vốn chỉ bắt được 8 trên 1.654 vụ trong tập kiểm tra. Random Forest đạt kết quả cao nhất (PR-AUC 0,9999). XGBoost dùng thêm lỗi tái tạo của Autoencoder không bỏ lọt vụ nào tại ngưỡng đã chọn và cảnh báo nhầm ít hơn XGBoost thường, nhưng PR-AUC thấp hơn một chút; thực nghiệm vì vậy chưa chứng minh được phương án lai tốt hơn.
 
@@ -14,7 +14,7 @@ Về hệ thống, ở chu kỳ trigger 5 giây, độ trễ điển hình tới
 
 * Đặc trưng chỉ dựa trên một giao dịch, chưa dùng lịch sử hay mối liên hệ giữa các tài khoản.
 
-* Toàn bộ hệ thống chạy trên một máy; Spark chạy ở chế độ `local[*]` nên chưa đánh giá được khả năng mở rộng theo cụm.
+* Toàn bộ hệ thống chạy trên một máy; Spark chạy ở chế độ local nên chưa đánh giá được khả năng mở rộng theo cụm.
 
 * Ghi dữ liệu chỉ bảo đảm ít nhất một lần.
 
@@ -30,9 +30,9 @@ Về hệ thống, ở chu kỳ trigger 5 giây, độ trễ điển hình tới
 
 * Thử trên bộ dữ liệu khác như IEEE-CIS để kiểm tra khả năng khái quát.
 
-* Chạy Spark ở chế độ cụm nhiều nút, khảo sát số partition; ghi mỗi micro-batch theo `batch_id` để tránh trùng.
+* Chạy Spark ở chế độ cụm nhiều nút, khảo sát số partition; ghi mỗi micro-batch theo `batch_id` ở chế độ ghi đè để tránh trùng trong Parquet (cảnh báo gửi qua Kafka vẫn cần lọc theo `tx_id`).
 
-* Giữ mô hình trong bộ nhớ giữa các micro-batch để giảm độ trễ.
+* Giữ Autoencoder trong bộ nhớ giữa các micro-batch để giảm độ trễ.
 
 * Theo dõi sự thay đổi phân bố dữ liệu và tự động huấn luyện lại.
 
@@ -102,11 +102,17 @@ Về hệ thống, ở chu kỳ trigger 5 giây, độ trễ điển hình tới
 
 [32] E. A. Lopez-Rojas, "Synthetic Financial Datasets For Fraud Detection," Kaggle. https://www.kaggle.com/datasets/ealaxi/paysim1
 
+[33] GSMA, "Mobile Money accounted for $2 trillion in transactions in 2025, doubling since 2021 as active accounts continue to grow," 24/03/2026. https://www.gsma.com/newsroom/press-release/mobile-money-accounted-for-2-trillion-in-transactions-in-2025-doubling-since-2021-as-active-accounts-continue-to-grow/
+
+[34] Báo Sài Gòn Giải Phóng, "Giá trị thanh toán không dùng tiền mặt năm 2025 tăng gấp 28 lần GDP" (dẫn số liệu Ngân hàng Nhà nước Việt Nam), 02/02/2026. https://www.sggp.org.vn/gia-tri-thanh-toan-khong-dung-tien-mat-nam-2025-tang-gap-28-lan-gdp-post836575.html
+
+[35] Báo Sài Gòn Giải Phóng, "Năm 2025, thiệt hại do lừa đảo trực tuyến ở Việt Nam ước tính trên 6.000 tỷ đồng" (dẫn Hiệp hội An ninh mạng quốc gia và Bộ Công an), 07/01/2026. https://www.sggp.org.vn/nam-2025-thiet-hai-do-lua-dao-truc-tuyen-o-viet-nam-uoc-tinh-tren-6000-ty-dong-post832336.html
+
 # PHỤ LỤC
 
 ## Phụ lục A. Hướng dẫn chạy hệ thống
 
-Yêu cầu: Docker Desktop (cấp ít nhất 8 GB RAM), Python 3.10–3.12, Java 11 và tài khoản Kaggle có API token. Mã nguồn tại https://github.com/camtonguyen/bigdata-fraud-detection.
+Yêu cầu: Docker Desktop (cấp ít nhất 8 GB RAM), Python 3.10–3.12, Java 11 và tài khoản Kaggle có API token; trên Windows chạy trong WSL2. Nếu `make train` hết bộ nhớ, xem `docs/setup.md`. Mã nguồn tại https://github.com/camtonguyen/bigdata-fraud-detection.
 
 ```bash
 make setup                 # tạo .venv, cài thư viện
@@ -117,6 +123,7 @@ make train                 # huấn luyện, ghi vào models/registry
 make stream                # chạy job streaming (terminal riêng)
 head -n 10001 data/raw/PS_*.csv > data/sample/paysim_sample.csv
 make produce               # phát giao dịch
+make tables                # chạy lại sau khi stream để Hive nhận partition mới
 make dashboard             # http://localhost:8501
 ```
 
@@ -143,11 +150,13 @@ Mã nguồn có kiểm thử tự động cho mô-đun đặc trưng, chia dữ 
 
 ## Phụ lục D. Phân công công việc
 
-**Bảng PL.1. Phân công theo kế hoạch của nhóm**
+**Bảng PL.1. Phân công công việc theo thực tế thực hiện**
 
-| MSSV | Họ và tên | Mảng phụ trách |
+| MSSV | Họ và tên | Công việc thực hiện |
 | ----- | :---- | :---- |
-| 26410134 | Nguyễn Thị Cẩm Tố (nhóm trưởng) | Kiến trúc, hợp đồng dữ liệu, EDA, đặc trưng, XGBoost, Autoencoder, thực nghiệm |
-| 26410092 | Huỳnh Duy Phúc (nhóm phó) | Producer, mô hình cơ sở, dashboard, kiểm thử end-to-end, video, đóng gói |
-| 26410042 | Nguyễn Quang Hoà | Docker, Hive, nạp dữ liệu, CI, Spark Streaming, model registry, đo hiệu năng |
-| 26410158 | Nguyễn Thị Tường Vy | Sơ đồ, wireframe, trực quan hóa, giao diện, Chương 2 phần hệ thống, slide, dàn trang |
+| 26410134 | Nguyễn Thị Cẩm Tố (nhóm trưởng) | Kiến trúc, hợp đồng dữ liệu, EDA, đặc trưng, XGBoost, Autoencoder, thực nghiệm; viết Chương 2 phần mô hình và Chương 3 phần thực nghiệm |
+| 26410092 | Huỳnh Duy Phúc (nhóm phó) | Producer, mô hình cơ sở, dashboard, kiểm thử end-to-end, video, đóng gói; viết Chương 3 phần dữ liệu và xây dựng hệ thống |
+| 26410042 | Nguyễn Quang Hoà | Docker, Hive, nạp dữ liệu, CI, Spark Streaming, model registry, đo hiệu năng; viết Mở đầu, Chương 1, Chương 2 phần hệ thống và Chương 3 phần hiệu năng |
+| 26410158 | Nguyễn Thị Tường Vy | Sơ đồ, wireframe, trực quan hóa, giao diện, slide, dựng video, dàn trang; viết Kết luận, tài liệu tham khảo và phụ lục |
+
+Ghi chú: theo kế hoạch ban đầu, Mở đầu (T29), phần phương pháp của Chương 1 (T31) và Chương 2 phần hệ thống (T32) do Nguyễn Thị Tường Vy phụ trách; thực tế Nguyễn Quang Hoà phụ trách viết ba phần này, Vy hỗ trợ rà soát nội dung.
