@@ -89,7 +89,7 @@ Kafka đứng giữa nguồn và bộ xử lý để tách hai bên: producer kh
 | B6 | Huấn luyện XGBoost với đặc trưng thêm `ae_log_error`; chọn ngưỡng trên tập kiểm định | Đoạn XGBoost, tập kiểm định | Mô hình XGBoost, ngưỡng cảnh báo |
 | B7 | Ghi thành một phiên bản mới | Kết quả B5, B6 | Thư mục `models/registry/vNNN/` |
 
-Bước B4 là điểm thiết kế quan trọng nhất của luồng batch. Dữ liệu được chia theo thời gian chứ không xáo trộn ngẫu nhiên, để mô hình luôn học từ quá khứ và được đánh giá trên tương lai như khi chạy thật. Autoencoder và XGBoost học trên hai đoạn thời gian khác nhau, nên lỗi tái tạo mà XGBoost nhìn thấy khi học là lỗi trên dữ liệu Autoencoder chưa từng gặp, giống tình huống trong luồng streaming. Chi tiết cách chia và lý do nằm ở mục 2.y.1 (phần mô hình).
+Bước B4 là điểm thiết kế quan trọng nhất của luồng batch. Dữ liệu được chia theo thời gian chứ không xáo trộn ngẫu nhiên, để mô hình luôn học từ quá khứ và được đánh giá trên tương lai như khi chạy thật. Autoencoder và XGBoost học trên hai đoạn thời gian khác nhau, nên lỗi tái tạo mà XGBoost nhìn thấy khi học là lỗi trên dữ liệu Autoencoder chưa từng gặp, giống tình huống trong luồng streaming. Chi tiết cách chia và lý do nằm ở mục "Chia dữ liệu theo thời gian" trong phần mô hình của chương này.
 
 ### 2.3.2. Luồng streaming (suy luận)
 
