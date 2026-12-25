@@ -82,7 +82,7 @@ def live() -> None:
               help="Tỷ lệ cảnh báo có isFraud = 1: chỉ đo được vì PaySim có nhãn, hệ thống thật không có.")
 
     m = per_minute(df)
-    fig = go.Figure(go.Bar(x=m["minute"], y=m["alerts"], marker_color="#2a78d6", marker_line_width=0,
+    fig = go.Figure(go.Bar(x=m["minute"], y=m["alerts"], marker_color="#C0392B", marker_line_width=0,
                            hovertemplate="%{x|%H:%M} UTC<br>%{y} cảnh báo<extra></extra>"))
     fig.update_layout(title="Số cảnh báo theo phút", height=260, margin={"t": 50, "b": 10},
                       xaxis_title="processed_time (UTC)", xaxis_tickformat="%H:%M", bargap=0.15)
@@ -100,7 +100,7 @@ def live() -> None:
             "type": "Loại", "nameOrig": "TK gửi", "nameDest": "TK nhận",
             "amount": st.column_config.NumberColumn("Số tiền", format="%,.0f"),
             "hybrid_score": st.column_config.ProgressColumn("Điểm hybrid", min_value=0.0, max_value=1.0,
-                                                            format="%.2f"),
+                                                            format="%.2f", color="#C0392B"),
             "ae_score": st.column_config.NumberColumn("ae_score", format="%.2f"),
             "isFraud": st.column_config.CheckboxColumn("Gian lận thật"),
             "tx_id": "tx_id",

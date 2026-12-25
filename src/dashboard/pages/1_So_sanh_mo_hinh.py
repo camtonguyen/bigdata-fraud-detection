@@ -4,8 +4,8 @@ import streamlit as st
 
 from src.dashboard.results import METRICS_PATH, best_model, load_metrics
 
-# 3 màu đầu của bảng màu phân loại (phân biệt được cả với người mù màu)
-COLORS = ["#2a78d6", "#eb6834", "#1baf7a"]
+# 3 màu đầu của bảng màu phân loại (thứ tự màu theo style guide mục 1)
+COLORS = ["#0F6E56", "#534AB7", "#5F5E5A"]
 
 st.title("So sánh mô hình")
 df, sample = load_metrics()
