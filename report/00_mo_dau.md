@@ -10,7 +10,7 @@ Thanh toán qua điện thoại di động đã trở thành một phần của 
 
 Bài toán này khó ở ba điểm. Thứ nhất, gian lận rất hiếm: trong bộ dữ liệu mà đề tài sử dụng, chỉ khoảng 0,13 % giao dịch là gian lận. Một mô hình luôn trả lời "bình thường" vẫn đúng 99,87 % nhưng hoàn toàn vô dụng, nên cả cách huấn luyện lẫn cách đánh giá đều phải tính tới sự mất cân bằng này. Thứ hai, các luật cố định do con người đặt ra dễ bị vượt qua: luật có sẵn trong bộ dữ liệu chỉ gắn cờ được 16 trên 8.213 vụ gian lận. Thứ ba, giao dịch đến liên tục với số lượng lớn, vượt khả năng của cách xử lý tuần tự trên một cơ sở dữ liệu truyền thống.
 
-Hai điểm đầu là bài toán của học máy, điểm thứ ba là bài toán của công nghệ dữ liệu lớn. Một mô hình tốt nhưng chỉ chạy được trên tệp dữ liệu tĩnh thì chưa giải quyết được nhu cầu thực tế; một đường ống dữ liệu nhanh nhưng dùng luật đơn giản thì bỏ lọt phần lớn gian lận. Đây là lý do nhóm chọn đề tài **"Phát hiện gian lận thanh toán di động thời gian thực bằng XGBoost kết hợp Autoencoder trên hệ thống dữ liệu lớn"**, trong đó mô hình học máy và hệ thống xử lý dữ liệu được xây dựng và đánh giá cùng nhau.
+Hai điểm đầu là bài toán của học máy, điểm thứ ba là bài toán của công nghệ dữ liệu lớn. Một mô hình tốt nhưng chỉ chạy được trên tệp dữ liệu tĩnh thì chưa giải quyết được nhu cầu thực tế; một đường ống dữ liệu nhanh nhưng dùng luật đơn giản thì bỏ lọt phần lớn gian lận. Đây là lý do nhóm chọn đề tài **"Xây dựng hệ thống Kafka – Spark Structured Streaming – HDFS/Hive và mô hình XGBoost kết hợp Autoencoder (học sâu) cho phát hiện gian lận giao dịch thanh toán di động thời gian thực"**, trong đó mô hình học máy và hệ thống xử lý dữ liệu được xây dựng và đánh giá cùng nhau.
 
 ## 2. Mục tiêu của đề tài
 
@@ -39,13 +39,13 @@ Về dữ liệu, đề tài dùng bộ PaySim với 6.362.620 giao dịch, mô 
 
 Về hệ thống, toàn bộ các thành phần được triển khai bằng Docker Compose trên một máy tính. Cách triển khai này giữ đúng vai trò của từng thành phần nhưng chưa phản ánh khả năng mở rộng trên một cụm nhiều máy.
 
-Đề tài không bao gồm việc chặn giao dịch tự động, không xây dựng đặc trưng theo lịch sử từng tài khoản trong luồng streaming, và không so sánh thực nghiệm với các nền tảng xử lý luồng khác như Apache Flink. Các nội dung này được nêu ở phần hướng phát triển.
+Đề tài chỉ dùng bộ PaySim, không dùng thêm bộ dữ liệu khác, và xử lý mất cân bằng bằng class weight và undersampling, không sinh mẫu tổng hợp bằng SMOTE. Đề tài cũng không bao gồm việc chặn giao dịch tự động, không xây dựng đặc trưng theo lịch sử từng tài khoản trong luồng streaming, và không so sánh thực nghiệm với các nền tảng xử lý luồng khác như Apache Flink. Các nội dung này được nêu ở phần hướng phát triển.
 
 ## 5. Phương pháp thực hiện
 
 Nhóm kết hợp nghiên cứu lý thuyết với thực nghiệm. Phần lý thuyết tìm hiểu các công nghệ dữ liệu lớn, các hướng tiếp cận phát hiện gian lận và cách đánh giá mô hình trên dữ liệu mất cân bằng. Phần thực nghiệm đi theo hai luồng.
 
-Luồng thứ nhất là luồng batch: dữ liệu PaySim được đưa lên HDFS, khám phá, tạo đặc trưng rồi dùng để huấn luyện và so sánh các mô hình. Mô hình tốt nhất cùng các tham số đi kèm được lưu thành phiên bản trong kho mô hình.
+Luồng thứ nhất là luồng batch: dữ liệu PaySim được đưa lên HDFS, khám phá, tạo đặc trưng rồi dùng để huấn luyện và so sánh các mô hình. Mô hình đề xuất (XGBoost dùng thêm lỗi tái tạo của Autoencoder làm đặc trưng) cùng các tham số đi kèm được lưu thành phiên bản trong kho mô hình.
 
 Luồng thứ hai là luồng streaming: một chương trình phát lại giao dịch PaySim vào Kafka để đóng vai hệ thống thanh toán; Spark đọc luồng này, tạo đặc trưng bằng đúng mô-đun đã dùng khi huấn luyện, nạp mô hình từ kho và chấm điểm. Hiệu năng được đo khi thay đổi tốc độ phát giao dịch.
 
