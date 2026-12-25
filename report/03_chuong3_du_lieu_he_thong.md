@@ -1,6 +1,6 @@
 # CHƯƠNG 3. THỰC NGHIỆM (phần mô tả dữ liệu và xây dựng hệ thống – T34)
 
-> Bản nháp phần mô tả dữ liệu và xây dựng hệ thống của Chương 3 (Phúc). Phần thực nghiệm so sánh mô hình (T35) do Tố viết, phần hiệu năng (T36) do Hoà viết, sẽ ghép vào cùng chương. Viết dạng đoạn văn; số liệu lấy từ notebook EDA (T09), code trong repo và data contract. Các chỗ `[Hình 3.x: …]` là ảnh chụp sẽ bổ sung sau khi chạy kiểm thử end-to-end (T27); biểu đồ EDA lấy từ T10 (Vy). Số mục là tạm, chờ dàn trang (T38).
+> Bản nháp phần mô tả dữ liệu và xây dựng hệ thống của Chương 3 (Phúc). Phần thực nghiệm so sánh mô hình (T35) do Tố viết, phần hiệu năng (T36) do Hoà viết, sẽ ghép vào cùng chương. Viết dạng đoạn văn; số liệu lấy từ notebook EDA (T09), code trong repo và data contract. Hình 3.1–3.3 là biểu đồ EDA của T10 (Vy, vẽ lại bằng `python -m src.analysis.eda_figures`, lưu ở `results/figures/`). Các chỗ `[Hình 3.x: …]` còn lại là ảnh chụp sẽ bổ sung khi chạy hệ thống với model thật. Số mục là tạm, chờ dàn trang (T38).
 
 ## 3.1. Mô tả dữ liệu
 
@@ -26,7 +26,7 @@ Bộ dữ liệu gồm một tệp CSV với 6.362.620 giao dịch và 11 cột,
 
 ### 3.1.2. Phân bố nhãn và loại giao dịch
 
-Chỉ 8.213 giao dịch là gian lận, chiếm 0,129 % toàn bộ dữ liệu. Gian lận chỉ xuất hiện ở hai loại giao dịch (Bảng 3.2): `TRANSFER` (4.097 vụ, tỷ lệ 0,77 %) và `CASH_OUT` (4.116 vụ, tỷ lệ 0,18 %). Điều này khớp với kịch bản gian lận của PaySim: kẻ gian chiếm quyền tài khoản, chuyển tiền sang một tài khoản trung gian rồi rút ra. Hai loại này chiếm 43,5 % số giao dịch; khi chỉ giữ hai loại, tỷ lệ gian lận tăng lên khoảng 0,30 % nhưng dữ liệu vẫn mất cân bằng rất mạnh, cứ khoảng 337 giao dịch bình thường mới có một vụ gian lận.
+Chỉ 8.213 giao dịch là gian lận, chiếm 0,129 % toàn bộ dữ liệu. Gian lận chỉ xuất hiện ở hai loại giao dịch (Bảng 3.2, Hình 3.1): `TRANSFER` (4.097 vụ, tỷ lệ 0,77 %) và `CASH_OUT` (4.116 vụ, tỷ lệ 0,18 %). Điều này khớp với kịch bản gian lận của PaySim: kẻ gian chiếm quyền tài khoản, chuyển tiền sang một tài khoản trung gian rồi rút ra. Hai loại này chiếm 43,5 % số giao dịch; khi chỉ giữ hai loại, tỷ lệ gian lận tăng lên khoảng 0,30 % nhưng dữ liệu vẫn mất cân bằng rất mạnh, cứ khoảng 336 giao dịch bình thường mới có một vụ gian lận.
 
 **Bảng 3.2. Số giao dịch và gian lận theo loại**
 
@@ -39,23 +39,33 @@ Chỉ 8.213 giao dịch là gian lận, chiếm 0,129 % toàn bộ dữ liệu. 
 | `DEBIT` | 41.432 | 0 | 0 % |
 | **Tổng** | **6.362.620** | **8.213** | **0,13 %** |
 
-`[Hình 3.1: số giao dịch và tỷ lệ gian lận theo loại – từ notebook EDA, T10]`
+![Hình 3.1. Số giao dịch và tỷ lệ gian lận theo loại](../results/figures/eda_loai-giao-dich.png)
+
+**Hình 3.1. Số giao dịch (trục log) và tỷ lệ gian lận theo loại giao dịch**
 
 ### 3.1.3. Số tiền và số dư
 
 `amount` lệch phải rất mạnh: phần lớn giao dịch có giá trị nhỏ, một số ít lên tới hàng chục triệu. Giao dịch gian lận có số tiền lớn hơn rõ rệt (trung bình khoảng 1,47 triệu so với 0,31 triệu ở giao dịch bình thường; trung vị khoảng 441 nghìn so với 171 nghìn) và bị chặn ở 10 triệu, trong khi giao dịch bình thường có thể lên tới khoảng 92 triệu. Số tiền có tín hiệu nhưng tự nó chưa đủ để phân biệt hai lớp.
 
-Tín hiệu mạnh nhất nằm ở số dư. Gần như mọi vụ gian lận (97,8 %) chuyển hoặc rút đúng bằng toàn bộ số dư đang có (`oldbalanceOrg = amount`), trong khi giao dịch bình thường gần như không có trường hợp này. Ngược lại, khoảng 47 % giao dịch bình thường có số dư tài khoản gửi bằng 0 cả trước lẫn sau dù `amount > 0`, tức số dư không được ghi nhận, còn ở gian lận tỷ lệ này chỉ khoảng 0,3 %. Vì vậy đại lượng sai lệch `errorBalanceOrig = newbalanceOrig + amount − oldbalanceOrg` bằng 0 ở 99,4 % vụ gian lận nhưng chỉ ở 10,5 % giao dịch bình thường. Ở phía tài khoản nhận, khoảng một nửa số vụ gian lận có số dư bằng 0 cả trước lẫn sau giao dịch (tiền chuyển đi như "biến mất"), điều hầu như không xảy ra ở giao dịch bình thường. Đây là cơ sở cho hai đặc trưng sai lệch số dư ở Chương 2, và cũng là lý do kết quả trên PaySim rất cao: dữ liệu mô phỏng ghi số dư theo quy luật mà dữ liệu thật khó có được, nên kết quả phải được hiểu như một mốc trên dữ liệu này, không phải năng lực tổng quát.
+Tín hiệu mạnh nhất nằm ở số dư (Hình 3.2b). Gần như mọi vụ gian lận (97,8 %) chuyển hoặc rút đúng bằng toàn bộ số dư đang có (`oldbalanceOrg = amount`), trong khi giao dịch bình thường gần như không có trường hợp này. Ngược lại, khoảng 47 % giao dịch bình thường có số dư tài khoản gửi bằng 0 cả trước lẫn sau dù `amount > 0`, tức số dư không được ghi nhận, còn ở gian lận tỷ lệ này chỉ khoảng 0,3 %. Vì vậy đại lượng sai lệch `errorBalanceOrig = newbalanceOrig + amount − oldbalanceOrg` bằng 0 ở 99,5 % vụ gian lận nhưng chỉ ở 9,2 % giao dịch bình thường. Ở phía tài khoản nhận, khoảng một nửa số vụ gian lận có số dư bằng 0 cả trước lẫn sau giao dịch (tiền chuyển đi như "biến mất"), điều hầu như không xảy ra ở giao dịch bình thường. Đây là cơ sở cho hai đặc trưng sai lệch số dư ở Chương 2, và cũng là lý do kết quả trên PaySim rất cao: dữ liệu mô phỏng ghi số dư theo quy luật mà dữ liệu thật khó có được, nên kết quả phải được hiểu như một mốc trên dữ liệu này, không phải năng lực tổng quát.
 
-`[Hình 3.2: phân bố amount (trục log) và sai lệch số dư theo nhãn – từ notebook EDA, T10]`
+![Hình 3.2a. Phân bố amount theo nhãn](../results/figures/eda_amount.png)
+
+![Hình 3.2b. Dấu hiệu số dư theo nhãn](../results/figures/eda_so-du.png)
+
+**Hình 3.2. Phân bố `amount` (a, trục log) và các dấu hiệu số dư (b) theo nhãn, trên giao dịch `TRANSFER` và `CASH_OUT`**
 
 ### 3.1.4. Phân bố theo thời gian
 
-Số vụ gian lận mỗi giờ trong ngày gần như đều nhau, trong khi số giao dịch hợp lệ rất thấp vào ban đêm và sáng sớm. Hệ quả là tỷ lệ gian lận cao nhất ở các giờ vắng giao dịch: khoảng 19–58 % trong khung 2–6 giờ, so với 0,1–0,2 % vào ban ngày. Đặc trưng `hour_of_day = step mod 24` khai thác hiện tượng này.
+Số vụ gian lận mỗi giờ trong ngày gần như đều nhau (Hình 3.3a), trong khi số giao dịch hợp lệ rất thấp vào ban đêm và sáng sớm. Hệ quả là tỷ lệ gian lận cao nhất ở các giờ vắng giao dịch: khoảng 19–58 % trong khung 2–6 giờ, so với 0,1–0,2 % vào ban ngày. Đặc trưng `hour_of_day = step mod 24` khai thác hiện tượng này.
 
-Theo trục thời gian dài hơn, số vụ gian lận mỗi ngày gần như không đổi (khoảng 265 vụ/ngày) còn số giao dịch giảm mạnh sau khoảng bước 400. Do đó tỷ lệ gian lận không đồng đều giữa các đoạn thời gian. Với cách chia theo số `step` của đề tài (test là 20 % số step cuối, cắt tại bước 594), tập kiểm tra có 51.286 giao dịch `TRANSFER`/`CASH_OUT` với tỷ lệ gian lận khoảng 3,2 %, cao hơn nhiều so với khoảng 0,24 % ở phần huấn luyện. PR-AUC trên tập kiểm tra vì vậy phải được so với tỷ lệ cơ sở của chính tập đó, không phải 0,13 % của toàn bộ dữ liệu.
+Theo trục thời gian dài hơn (Hình 3.3b), số vụ gian lận mỗi ngày gần như không đổi (khoảng 265 vụ/ngày) còn số giao dịch giảm mạnh sau khoảng bước 400. Do đó tỷ lệ gian lận không đồng đều giữa các đoạn thời gian. Với cách chia theo số `step` của đề tài (test là 20 % số step cuối, cắt tại bước 594), tập kiểm tra có 51.286 giao dịch `TRANSFER`/`CASH_OUT` với tỷ lệ gian lận khoảng 3,2 %, cao hơn nhiều so với khoảng 0,24 % ở phần huấn luyện. PR-AUC trên tập kiểm tra vì vậy phải được so với tỷ lệ cơ sở của chính tập đó, không phải 0,13 % của toàn bộ dữ liệu.
 
-`[Hình 3.3: số giao dịch và tỷ lệ gian lận theo giờ trong ngày và theo ngày – từ notebook EDA, T10]`
+![Hình 3.3a. Số giao dịch và tỷ lệ gian lận theo giờ trong ngày](../results/figures/eda_theo-gio.png)
+
+![Hình 3.3b. Số giao dịch và tỷ lệ gian lận theo ngày](../results/figures/eda_theo-ngay.png)
+
+**Hình 3.3. Số giao dịch và tỷ lệ gian lận theo giờ trong ngày (a) và theo ngày mô phỏng (b), trên giao dịch `TRANSFER` và `CASH_OUT`**
 
 ### 3.1.5. Luật cũ `isFlaggedFraud`
 
@@ -104,7 +114,7 @@ Parquet là định dạng cột, nén tốt và cho phép Spark chỉ đọc c�
 
 Vì không có nguồn giao dịch thật, producer (`src/producer/paysim_producer.py`) đóng vai hệ thống thanh toán: đọc tệp PaySim theo thứ tự `step` và gửi từng giao dịch vào topic `transactions`. Mỗi message là một đối tượng JSON gồm 11 cột gốc với đúng kiểu số, thêm mã giao dịch `tx_id` (UUID) và thời điểm `event_time`. `event_time` được tính bằng mốc bắt đầu cộng `step` giờ, với mốc luôn là 00:00 UTC, để giờ của `event_time` khớp với đặc trưng `hour_of_day` khi huấn luyện. Khóa của message là `nameOrig`, nên mọi giao dịch của cùng một tài khoản vào cùng một partition và giữ được thứ tự.
 
-Tốc độ phát được điều chỉnh bằng tham số `--rate` (giao dịch/giây). Thay vì nghỉ một khoảng cố định sau mỗi giao dịch, producer hẹn giờ gửi theo mốc thời gian từ lúc bắt đầu, nên thời gian gửi và sai số của lệnh nghỉ không bị cộng dồn và tốc độ trung bình bám sát giá trị đặt. Tốc độ này là biến điều khiển của phần đo hiệu năng (T36). Khi thử trên máy phát triển, thư viện kafka-python thuần Python giới hạn producer ở khoảng 400–950 giao dịch mỗi giây; các mức tốc độ thử nghiệm được chọn dưới ngưỡng này.
+Tốc độ phát được điều chỉnh bằng tham số `--rate` (giao dịch/giây). Thay vì nghỉ một khoảng cố định sau mỗi giao dịch, producer hẹn giờ gửi theo mốc thời gian từ lúc bắt đầu, nên thời gian gửi và sai số của lệnh nghỉ không bị cộng dồn và tốc độ trung bình bám sát giá trị đặt. Tốc độ này là biến điều khiển của phần đo hiệu năng (T26). Producer dùng thư viện kafka-python viết thuần Python nên tốc độ phát tối đa có giới hạn; vì vậy ở mỗi mức tốc độ thử nghiệm của T26, tốc độ phát thực tế được ghi lại cùng kết quả để kiểm tra producer có phát kịp tốc độ đặt hay không.
 
 ### 3.2.4. Job Spark Structured Streaming
 
@@ -120,9 +130,9 @@ Luồng huấn luyện (`src/models/train.py`) đọc bảng `transactions_raw`,
 
 ### 3.2.6. Dashboard
 
-Dashboard viết bằng Streamlit (`src/dashboard/`) gồm ba trang. Trang chính đọc topic `fraud-alerts` và tự làm mới mỗi 2 giây: bốn chỉ số (số cảnh báo trong phiên, tổng tiền nghi gian lận, điểm trung bình, tỷ lệ cảnh báo đúng theo nhãn PaySim), biểu đồ số cảnh báo theo phút và bảng 50 cảnh báo mới nhất. Trang "So sánh mô hình" đọc `results/experiments/metrics.json` để vẽ PR-AUC, ROC-AUC, Precision, Recall, F1 của các mô hình và luật cũ; trang "Hiệu năng hệ thống" đọc `results/benchmark/benchmark.csv` để vẽ throughput và độ trễ p50, p95 theo tốc độ producer. Khi chưa có Kafka hoặc chưa có kết quả, dashboard dùng dữ liệu giả cùng định dạng và ghi rõ trên giao diện, nhờ đó phần giao diện được phát triển song song với phần xử lý.
+Dashboard viết bằng Streamlit (`src/dashboard/`) gồm ba trang, chọn ở menu bên trái. Trang mặc định "Cảnh báo real-time" đọc topic `fraud-alerts` và tự làm mới mỗi 2 giây: bốn chỉ số (số cảnh báo trong phiên, tổng tiền nghi gian lận, điểm trung bình, tỷ lệ cảnh báo đúng theo nhãn PaySim), biểu đồ số cảnh báo theo phút và bảng 50 cảnh báo mới nhất. Trang "So sánh mô hình" đọc `results/experiments/metrics.json` để vẽ PR-AUC, ROC-AUC, Precision, Recall, F1 của các mô hình và luật cũ; trang "Hiệu năng hệ thống" đọc `results/benchmark/benchmark.csv` để vẽ throughput và độ trễ p50, p95 theo tốc độ producer. Khi chưa có Kafka hoặc chưa có kết quả, dashboard dùng dữ liệu giả cùng định dạng và ghi rõ trên giao diện, nhờ đó phần giao diện được phát triển song song với phần xử lý.
 
-`[Hình 3.7: trang chính của dashboard khi hệ thống chạy end-to-end – T27]`
+`[Hình 3.7: trang cảnh báo real-time của dashboard khi hệ thống chạy end-to-end – T27]`
 `[Hình 3.8: trang so sánh mô hình – sau T25]`
 `[Hình 3.9: trang hiệu năng hệ thống – sau T26]`
 
@@ -130,7 +140,7 @@ Dashboard viết bằng Streamlit (`src/dashboard/`) gồm ba trang. Trang chín
 
 Để bốn thành viên làm song song, nhóm thống nhất trước một hợp đồng dữ liệu (`docs/data_contract.md`): định dạng message của hai topic Kafka, lược đồ ba bảng Hive, cấu trúc kho mô hình và định dạng tệp kết quả cho dashboard. Mỗi phần được phát triển với dữ liệu giả theo hợp đồng này cho tới khi phần trước hoàn thành.
 
-Mã nguồn được kiểm thử tự động bằng pytest: mô-đun đặc trưng, chia dữ liệu, producer, phân tích message trong streaming, phần ghi kết quả, các mô hình và dashboard đều có test chạy trên dữ liệu nhỏ, không cần hạ tầng. Mỗi pull request chạy GitHub Actions gồm kiểm tra phong cách mã (ruff), pytest và các bước an toàn (quét lộ khóa bí mật bằng gitleaks, kiểm tra lỗ hổng thư viện bằng pip-audit, phân tích mã bằng CodeQL). Nhánh `main` được bảo vệ: mọi thay đổi phải qua pull request và được ít nhất một thành viên khác duyệt. Tiến độ theo dõi trên GitHub Projects, mỗi task là một issue và pull request hoàn thành task sẽ tự đóng issue tương ứng.
+Mã nguồn được kiểm thử tự động bằng pytest: mô-đun đặc trưng, chia dữ liệu, producer, phân tích message trong streaming, phần ghi kết quả, các mô hình và dashboard đều có test chạy trên dữ liệu nhỏ, không cần hạ tầng. Mỗi pull request chạy GitHub Actions gồm kiểm tra phong cách mã (ruff), pytest và các bước an toàn (quét lộ khóa bí mật bằng gitleaks, kiểm tra lỗ hổng thư viện bằng pip-audit, phân tích mã bằng CodeQL). Nhánh `main` được bảo vệ: mọi thay đổi phải qua pull request và được ít nhất một thành viên khác duyệt. Tiến độ theo dõi trên một bảng GitHub Projects (link trong `README.md`): mỗi task là một issue; pull request hoàn thành task ghi `Closes #<số issue>` để tự đóng issue khi merge, còn pull request mới làm một phần ghi `Refs` để issue vẫn mở.
 
 `[Bổ sung sau T27: kết quả kiểm thử end-to-end, các lỗi gặp và cách sửa]`
 
