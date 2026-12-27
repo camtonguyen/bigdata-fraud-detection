@@ -12,7 +12,7 @@ chấm điểm gian lận cho từng giao dịch và cảnh báo trên dashboard
 | 26410134 | Nguyễn Thị Cẩm Tố | Nhóm trưởng | Dữ liệu & mô hình: kiến trúc, data contract, EDA, features, XGBoost, Autoencoder (lỗi tái tạo làm đặc trưng cho XGBoost), thực nghiệm |
 | 26410092 | Huỳnh Duy Phúc | Nhóm phó | Producer, baseline LR/RF, dashboard Streamlit, kiểm thử end-to-end, video, đóng gói nộp |
 | 26410042 | Nguyễn Quang Hoà | Thành viên | Hạ tầng & streaming: Docker, Hive, nạp dữ liệu, CI, Spark Streaming, sink, model registry, benchmark |
-| 26410158 | Nguyễn Thị Tường Vy | Thành viên | Thiết kế & trình bày: sơ đồ, wireframe, trực quan EDA, theme dashboard, Chương 2 phần hệ thống, slide, dàn trang, dựng video |
+| 26410158 | Nguyễn Thị Tường Vy | Thành viên | Thiết kế & trình bày: sơ đồ, wireframe, trực quan EDA, theme dashboard, slide, dàn trang báo cáo, dựng video |
 
 Kế hoạch 4 tuần (20/11 – 17/12/2026), chi tiết từng task: [docs/phan_cong.md](docs/phan_cong.md). Phạm vi làm / không làm: cuối [docs/architecture.md](docs/architecture.md) (khớp bản đăng ký trên sheet lớp).
 
@@ -67,13 +67,17 @@ Chi tiết: [docs/architecture.md](docs/architecture.md)
 ## Chạy nhanh
 
 ```bash
+make setup           # tạo .venv, cài thư viện (Python 3.10–3.12)
+cp .env.example .env
 make up              # khởi động Kafka, HDFS, Spark (lần đầu build image Spark)
 make topics          # tạo topic transactions, fraud-alerts (3 partition)
 make data            # tải PaySim (cần Kaggle API) và đưa lên HDFS
 make tables          # tạo bảng Hive fraud.* (external, Parquet trên HDFS)
-make train           # huấn luyện offline
-make stream          # chạy Spark Structured Streaming
+make train           # huấn luyện offline, ghi phiên bản mới vào models/registry/
+make stream          # chạy Spark Structured Streaming (để chạy ở terminal riêng)
+head -n 10001 data/raw/PS_*.csv > data/sample/paysim_sample.csv   # file mẫu mà make produce đọc
 make produce         # phát giao dịch vào Kafka
+make tables          # chạy lại để Hive nhận partition mới của predictions, fraud_alerts
 make dashboard       # mở dashboard tại http://localhost:8501
 ```
 
