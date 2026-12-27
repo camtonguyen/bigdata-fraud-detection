@@ -21,7 +21,7 @@ export JAVA_HOME = /opt/homebrew/opt/openjdk@11   # Java 11 không phải bản 
 
 Hoặc chỉ ghi đè một lần: `make setup PY=python3.11`. Người dùng pyenv/uv có sẵn `.python-version` (3.12).
 
-## Lỗi thường gặp trên macOS
+## Lỗi thường gặp
 
 | Triệu chứng | Cách xử lý |
 |---|---|
@@ -30,6 +30,7 @@ Hoặc chỉ ghi đè một lần: `make setup PY=python3.11`. Người dùng py
 | `Unable to locate a Java Runtime` | `brew install openjdk@11`, đặt `JAVA_HOME` (xem trên) |
 | Cảnh báo `platform (linux/amd64) does not match` khi `make up` | Bình thường trên Mac Apple Silicon: image Hadoop (bde2020) chỉ có amd64 nên chạy qua giả lập, khởi động chậm hơn 1–2 phút |
 | `make up` xong nhưng HDFS có 0 datanode, log datanode báo `hostname cannot be resolved` | Docker engine trong WSL2/Linux không tra ngược IP ra tên container. `infra/hadoop/hadoop.env` đã tắt kiểm tra này (`dfs.namenode.datanode.registration.ip-hostname-check=false`); nếu vẫn gặp, chạy `make down` rồi `docker volume rm infra_namenode infra_datanode` và `make up` lại |
+| `make up` báo xong nhưng container `kafka` thoát (`Exited (1)`), log có `NodeExistsException` ở `registerBroker`; `make topics` lỗi vì không có broker | Thường gặp ở lần `make up` đầu sau khi container cũ bị tạo lại: ZooKeeper còn giữ bản đăng ký broker của phiên cũ. Chờ khoảng 30 giây rồi `docker compose -f infra/docker-compose.yml start kafka`, kiểm tra bằng `docker compose -f infra/docker-compose.yml ps` rồi chạy lại `make topics` (#76) |
 | `PYTHON_VERSION_MISMATCH` (Spark) | worker dùng Python khác driver: chạy qua `make test`, hoặc `export PYSPARK_PYTHON=$PWD/.venv/bin/python` |
 
 ## Windows
