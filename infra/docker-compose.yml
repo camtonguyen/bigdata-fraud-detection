@@ -42,7 +42,7 @@ services:
     build: ./spark
     image: fraud-spark
     environment: [SPARK_MODE=master]
-    ports: ["8080:8080", "7077:7077"]
+    ports: ["8080:8080", "7077:7077", "4040:4040"]
     volumes: ["../:/opt/app"]
 
   spark-worker:
