@@ -136,7 +136,7 @@ Message dùng JSON vì dễ đọc khi kiểm tra và producer, Spark, dashboard
 
 **Khóa và partition.** Khóa của message là tài khoản gửi `nameOrig`, nên Kafka đưa mọi giao dịch của cùng một tài khoản vào cùng một partition và giữ đúng thứ tự giữa chúng [3]. Hiện mỗi giao dịch được chấm điểm độc lập nên thứ tự chưa ảnh hưởng tới kết quả, nhưng thiết kế này giữ được đường mở rộng sang đặc trưng theo lịch sử tài khoản mà không phải đổi cách phát dữ liệu. Mỗi topic có 3 partition, nghĩa là tối đa 3 tác vụ Spark đọc song song; khi tải tăng có thể tăng số partition và số executor mà không đổi mã nguồn.
 
-**Thời gian.** Mỗi giao dịch có ba mốc thời gian với ba vai trò khác nhau. `event_time` là thời điểm mô phỏng của giao dịch (mốc bắt đầu cộng `step` giờ), dùng để phân vùng dữ liệu theo ngày. `kafka_ts` là lúc Kafka nhận message, còn `processed_time` là lúc Spark chấm điểm; hiệu của hai mốc này là độ trễ của hệ thống. Không dùng `event_time` để đo độ trễ vì đó là thời gian giả lập, không phải thời gian thật.
+**Thời gian.** Mỗi giao dịch có ba mốc thời gian với ba vai trò khác nhau. `event_time` là thời điểm mô phỏng của giao dịch (mốc bắt đầu cộng `step` giờ), dùng để phân vùng dữ liệu theo ngày. `kafka_ts` là lúc Kafka nhận message, còn `processed_time` là lúc Spark bắt đầu micro-batch chứa giao dịch; hiệu của hai mốc này là độ trễ tới lúc bắt đầu xử lý, chưa gồm thời gian chấm điểm và ghi dữ liệu. Không dùng `event_time` để đo độ trễ vì đó là thời gian giả lập, không phải thời gian thật.
 
 ### 2.4.2. Lưu trữ trên HDFS và bảng Hive
 
