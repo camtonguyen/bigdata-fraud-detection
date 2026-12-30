@@ -14,7 +14,7 @@ Hai điểm đầu là bài toán của học máy, điểm thứ ba là bài to
 
 ## 2. Mục tiêu của đề tài
 
-Mục tiêu tổng quát là xây dựng một hệ thống hoàn chỉnh, từ lúc giao dịch phát sinh tới lúc cảnh báo hiện trên màn hình giám sát, có khả năng chấm điểm gian lận cho từng giao dịch trong thời gian gần thực. Mục tiêu này được chia thành bốn mục tiêu cụ thể:
+Mục tiêu tổng quát là xây dựng một hệ thống hoàn chỉnh, từ lúc giao dịch phát sinh tới lúc cảnh báo hiện trên màn hình giám sát, có khả năng chấm điểm gian lận cho từng giao dịch gần thời gian thực. Mục tiêu này được chia thành bốn mục tiêu cụ thể:
 
 1. Xây dựng đường ống dữ liệu gồm Apache Kafka để tiếp nhận giao dịch, Spark Structured Streaming để xử lý và chấm điểm, HDFS cùng Hive để lưu trữ, và một dashboard để theo dõi cảnh báo.
 2. Xây dựng mô hình phát hiện gian lận kết hợp học có giám sát (XGBoost) với học không giám sát (Autoencoder), trong đó lỗi tái tạo của Autoencoder được dùng làm một đặc trưng đầu vào của XGBoost.
@@ -69,4 +69,4 @@ Ngoài phần Mở đầu và Kết luận, báo cáo gồm ba chương:
 
 [3] Báo Sài Gòn Giải Phóng, "Năm 2025, thiệt hại do lừa đảo trực tuyến ở Việt Nam ước tính trên 6.000 tỷ đồng" (dẫn Hiệp hội An ninh mạng quốc gia và Bộ Công an), 07/01/2026. https://www.sggp.org.vn/nam-2025-thiet-hai-do-lua-dao-truc-tuyen-o-viet-nam-uoc-tinh-tren-6000-ty-dong-post832336.html
 
-[4] E. A. Lopez-Rojas, A. Elmir, and S. Axelsson, "PaySim: A financial mobile money simulator for fraud detection," in Proc. 28th European Modeling and Simulation Symposium (EMSS), 2016.
+[4] E. A. Lopez-Rojas, A. Elmir, and S. Axelsson, "PaySim: A financial mobile money simulator for fraud detection," in Proc. 28th European Modeling and Simulation Symposium (EMSS), 2016, pp. 249–255.

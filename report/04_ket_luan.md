@@ -4,9 +4,9 @@
 
 Đề tài đã xây dựng được hệ thống phát hiện gian lận giao dịch thanh toán di động gồm đầy đủ các khâu: producer phát lại giao dịch, Kafka tiếp nhận, Spark Structured Streaming tạo đặc trưng và chấm điểm, HDFS và Hive lưu kết quả, Streamlit hiển thị cảnh báo. Huấn luyện và suy luận dùng chung mô-đun đặc trưng và cùng một cách tính lỗi tái tạo của Autoencoder; luồng streaming chấm điểm và áp ngưỡng cảnh báo qua hàm score().
 
-Về mô hình, mọi phương án học máy đều vượt xa luật `isFlaggedFraud`, vốn chỉ bắt được 8 trên 1.654 vụ trong tập kiểm tra. Random Forest, XGBoost và Hybrid cho chất lượng tương đương (PR-AUC 0,997–0,9999). XGBoost dùng thêm lỗi tái tạo của Autoencoder không bỏ lọt vụ nào tại ngưỡng đã chọn và cảnh báo nhầm ít hơn XGBoost thường, nhưng PR-AUC thấp hơn một chút; thực nghiệm vì vậy chưa chứng minh được phương án lai tốt hơn.
+Về mô hình, mọi phương án học máy đều vượt xa luật `isFlaggedFraud`, vốn chỉ bắt được 8 trên 1.654 vụ trong tập kiểm tra. Random Forest, XGBoost và Hybrid cho chất lượng tương đương (PR-AUC 0,9972–0,9999). XGBoost dùng thêm lỗi tái tạo của Autoencoder không bỏ lọt vụ nào tại ngưỡng đã chọn và cảnh báo nhầm ít hơn XGBoost thuần, nhưng PR-AUC thấp hơn một chút; thực nghiệm vì vậy chưa chứng minh được phương án lai tốt hơn.
 
-Về hệ thống, ở chu kỳ trigger 5 giây, độ trễ điển hình tới lúc ghi xong khoảng 5 giây và gần như không đổi khi tải tăng từ 100 lên 5.000 giao dịch/giây. Trên một máy, giới hạn của chu kỳ 5 giây nằm ở khoảng 20.000 giao dịch/giây. Qua 15 lần tắt cưỡng bức job không có giao dịch nào bị mất; một micro-batch bị ghi trùng và loại được theo `tx_id`.
+Về hệ thống, ở chu kỳ trigger 5 giây, độ trễ điển hình tới lúc ghi xong khoảng 5 giây và gần như không đổi khi tải tăng từ 100 lên 5.000 giao dịch/giây. Trên một máy, giới hạn của chu kỳ 5 giây nằm ở khoảng 20.000 giao dịch/giây. Qua 15 lần tắt cưỡng bức job, không có giao dịch nào bị mất; một micro-batch bị ghi trùng và loại được theo `tx_id`.
 
 ## Hạn chế
 
@@ -26,7 +26,7 @@ Về hệ thống, ở chu kỳ trigger 5 giây, độ trễ điển hình tới
 
 * Đánh giá lại các mô hình khi loại bỏ bốn cột số dư và hai cột sai lệch, rồi bổ sung đặc trưng theo lịch sử tài khoản trong cửa sổ thời gian, dùng xử lý có trạng thái và watermark.
 
-* Lặp lại thực nghiệm với nhiều hạt giống và nhiều mốc chia để có khoảng tin cậy.
+* Lặp lại thực nghiệm với nhiều hạt ngẫu nhiên và nhiều mốc chia để có khoảng tin cậy.
 
 * Thử trên bộ dữ liệu khác như IEEE-CIS để kiểm tra khả năng khái quát.
 
@@ -44,7 +44,7 @@ Về hệ thống, ở chu kỳ trigger 5 giây, độ trễ điển hình tới
 
 [3] Báo Sài Gòn Giải Phóng, "Năm 2025, thiệt hại do lừa đảo trực tuyến ở Việt Nam ước tính trên 6.000 tỷ đồng" (dẫn Hiệp hội An ninh mạng quốc gia và Bộ Công an), 07/01/2026. https://www.sggp.org.vn/nam-2025-thiet-hai-do-lua-dao-truc-tuyen-o-viet-nam-uoc-tinh-tren-6000-ty-dong-post832336.html
 
-[4] E. A. Lopez-Rojas, A. Elmir, and S. Axelsson, "PaySim: A financial mobile money simulator for fraud detection," in Proc. 28th European Modeling and Simulation Symposium (EMSS), 2016.
+[4] E. A. Lopez-Rojas, A. Elmir, and S. Axelsson, "PaySim: A financial mobile money simulator for fraud detection," in Proc. 28th European Modeling and Simulation Symposium (EMSS), 2016, pp. 249–255.
 
 [5] D. Laney, "3D Data Management: Controlling Data Volume, Velocity, and Variety," META Group, Application Delivery Strategies, File 949, 2001.
 
@@ -56,21 +56,21 @@ Về hệ thống, ở chu kỳ trigger 5 giây, độ trễ điển hình tới
 
 [9] K. Shvachko, H. Kuang, S. Radia, and R. Chansler, "The Hadoop Distributed File System," in Proc. IEEE 26th Symposium on Mass Storage Systems and Technologies (MSST), 2010, pp. 1–10.
 
-[10] Apache Software Foundation, "HDFS Architecture," Apache Hadoop 3.3 Documentation. https://hadoop.apache.org/docs/stable/hadoop-project-dist/hadoop-hdfs/HdfsDesign.html
+[10] Apache Software Foundation, "HDFS Architecture," Apache Hadoop 3.3 Documentation. https://hadoop.apache.org/docs/stable/hadoop-project-dist/hadoop-hdfs/HdfsDesign.html (truy cập ngày 30/12/2026).
 
 [11] A. Thusoo et al., "Hive: A Warehousing Solution over a Map-Reduce Framework," Proceedings of the VLDB Endowment, vol. 2, no. 2, pp. 1626–1629, 2009.
 
-[12] Apache Software Foundation, "Apache Parquet Documentation." https://parquet.apache.org/docs/
+[12] Apache Software Foundation, "Apache Parquet Documentation." https://parquet.apache.org/docs/ (truy cập ngày 30/12/2026).
 
 [13] M. Armbrust et al., "Spark SQL: Relational Data Processing in Spark," in Proc. ACM SIGMOD International Conference on Management of Data, 2015, pp. 1383–1394.
 
-[14] J. Kreps, N. Narkhede, and J. Rao, "Kafka: a Distributed Messaging System for Log Processing," in Proc. NetDB Workshop, 2011.
+[14] J. Kreps, N. Narkhede, and J. Rao, "Kafka: a Distributed Messaging System for Log Processing," in Proc. NetDB Workshop, 2011, pp. 1–7.
 
-[15] Apache Software Foundation, "Apache Kafka Documentation." https://kafka.apache.org/documentation/
+[15] Apache Software Foundation, "Apache Kafka Documentation." https://kafka.apache.org/documentation/ (truy cập ngày 30/12/2026).
 
 [16] M. Zaharia et al., "Apache Spark: A Unified Engine for Big Data Processing," Communications of the ACM, vol. 59, no. 11, pp. 56–65, 2016.
 
-[17] M. Zaharia et al., "Resilient Distributed Datasets: A Fault-Tolerant Abstraction for In-Memory Cluster Computing," in Proc. 9th USENIX Symposium on Networked Systems Design and Implementation (NSDI), 2012.
+[17] M. Zaharia et al., "Resilient Distributed Datasets: A Fault-Tolerant Abstraction for In-Memory Cluster Computing," in Proc. 9th USENIX Symposium on Networked Systems Design and Implementation (NSDI), 2012, pp. 15–28.
 
 [18] M. Armbrust et al., "Structured Streaming: A Declarative API for Real-Time Applications in Apache Spark," in Proc. ACM SIGMOD International Conference on Management of Data, 2018, pp. 601–613.
 
@@ -120,7 +120,7 @@ Về hệ thống, ở chu kỳ trigger 5 giây, độ trễ điển hình tới
 
 [41] T. Saito and M. Rehmsmeier, "The Precision-Recall Plot Is More Informative than the ROC Plot When Evaluating Binary Classifiers on Imbalanced Datasets," PLoS ONE, vol. 10, no. 3, e0118432, 2015.
 
-[42] E. A. Lopez-Rojas, "Synthetic Financial Datasets For Fraud Detection," Kaggle. https://www.kaggle.com/datasets/ealaxi/paysim1
+[42] E. A. Lopez-Rojas, "Synthetic Financial Datasets For Fraud Detection," Kaggle. https://www.kaggle.com/datasets/ealaxi/paysim1 (truy cập ngày 30/12/2026).
 
 # PHỤ LỤC
 

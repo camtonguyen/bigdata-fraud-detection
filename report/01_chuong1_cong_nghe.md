@@ -8,7 +8,7 @@ Dữ liệu lớn (Big Data) là những tập dữ liệu có kích thước, t
 
 Laney (2001) mô tả dữ liệu lớn qua ba chiều Volume, Velocity và Variety [1]; về sau giới nghiên cứu bổ sung Value và Veracity thành mô hình 5V [2]. Volume là khối lượng dữ liệu, từ terabyte đến petabyte, buộc dữ liệu phải được phân tán trên nhiều máy thay vì một máy chủ. Velocity là tốc độ dữ liệu được sinh ra và cần được xử lý; với giao dịch thanh toán, giá trị của một cảnh báo gian lận giảm nhanh theo thời gian nên hệ thống phải xử lý gần thời gian thực. Variety là sự đa dạng về định dạng: dữ liệu có cấu trúc (bảng quan hệ), bán cấu trúc (JSON, XML, log) và phi cấu trúc (văn bản, hình ảnh, âm thanh), trong đó dữ liệu phi cấu trúc chiếm phần lớn. Value là giá trị khai thác được, tức dữ liệu chỉ có ý nghĩa khi được chuyển thành thông tin phục vụ ra quyết định. Veracity là độ tin cậy của dữ liệu, gồm thiếu giá trị, nhiễu, bất thường và sai lệch giữa các nguồn.
 
-Bài toán của đề tài thể hiện rõ cả năm đặc trưng. Bộ dữ liệu PaySim gồm 6.362.620 giao dịch mô phỏng một tháng hoạt động của dịch vụ tiền di động [11] (Volume). Giao dịch đến liên tục và cần được chấm điểm ngay khi phát sinh (Velocity). Riêng Variety thể hiện không rõ: PaySim là dữ liệu có cấu trúc với lược đồ cố định, việc truyền giao dịch dưới dạng JSON rồi lưu thành Parquet chỉ là đổi định dạng của cùng một dữ liệu, nên đề tài ít thể hiện đặc trưng này. Giá trị nằm ở việc phát hiện kịp thời khoảng 0,13% giao dịch gian lận trong số còn lại (Value), và dữ liệu có sai lệch số dư giữa trước và sau giao dịch cần được xử lý khi xây dựng đặc trưng (Veracity).
+Bài toán của đề tài thể hiện rõ bốn trong năm đặc trưng. Bộ dữ liệu PaySim gồm 6.362.620 giao dịch mô phỏng một tháng hoạt động của dịch vụ tiền di động [11] (Volume). Giao dịch đến liên tục và cần được chấm điểm ngay khi phát sinh (Velocity). Riêng Variety thể hiện không rõ: PaySim là dữ liệu có cấu trúc với lược đồ cố định, việc truyền giao dịch dưới dạng JSON rồi lưu thành Parquet chỉ là đổi định dạng của cùng một dữ liệu, nên đề tài ít thể hiện đặc trưng này. Giá trị nằm ở việc phát hiện kịp thời khoảng 0,13% giao dịch gian lận lẫn trong các giao dịch bình thường (Value), và dữ liệu có sai lệch số dư giữa trước và sau giao dịch cần được xử lý khi xây dựng đặc trưng (Veracity).
 
 ## 1.2. Công nghệ lưu trữ: hệ thống tệp phân tán HDFS
 
@@ -67,7 +67,7 @@ Bảng 1.1 tóm tắt vai trò của từng công nghệ trong kiến trúc củ
 | Tầng | Công nghệ | Vai trò trong đề tài | Lý do lựa chọn |
 |---|---|---|---|
 | Truyền tải | Apache Kafka | Nhận giao dịch (`transactions`), phát cảnh báo (`fraud-alerts`) | Thông lượng cao, lưu bền, đọc lại được, giữ thứ tự theo khóa tài khoản |
-| Xử lý | Spark Structured Streaming, Spark SQL, MLlib | Tạo đặc trưng, huấn luyện, chấm điểm theo thời gian gần thực | Một API cho cả batch và streaming, xử lý trong bộ nhớ, checkpoint chịu lỗi |
+| Xử lý | Spark Structured Streaming, Spark SQL, MLlib | Tạo đặc trưng, huấn luyện, chấm điểm gần thời gian thực | Một API cho cả batch và streaming, xử lý trong bộ nhớ, checkpoint chịu lỗi |
 | Lưu trữ | HDFS | Dữ liệu gốc, dữ liệu Parquet, checkpoint | Phân tán, chịu lỗi bằng nhân bản, phù hợp tệp lớn ghi một lần đọc nhiều lần |
 | Truy vấn | Hive (qua Spark), Parquet | Bảng `transactions_raw`, `predictions`, `fraud_alerts` | Truy vấn SQL trên HDFS, phân vùng theo ngày, định dạng cột nén tốt |
 
@@ -85,21 +85,21 @@ Các công nghệ thay thế như Apache Flink (xử lý luồng theo từng s�
 
 [5] K. Shvachko, H. Kuang, S. Radia, and R. Chansler, "The Hadoop Distributed File System," in Proc. IEEE 26th Symposium on Mass Storage Systems and Technologies (MSST), 2010, pp. 1–10.
 
-[6] Apache Software Foundation, "HDFS Architecture," Apache Hadoop 3.3 Documentation. https://hadoop.apache.org/docs/stable/hadoop-project-dist/hadoop-hdfs/HdfsDesign.html
+[6] Apache Software Foundation, "HDFS Architecture," Apache Hadoop 3.3 Documentation. https://hadoop.apache.org/docs/stable/hadoop-project-dist/hadoop-hdfs/HdfsDesign.html (truy cập ngày 30/12/2026).
 
 [7] A. Thusoo et al., "Hive: A Warehousing Solution over a Map-Reduce Framework," Proceedings of the VLDB Endowment, vol. 2, no. 2, pp. 1626–1629, 2009.
 
-[8] J. Kreps, N. Narkhede, and J. Rao, "Kafka: a Distributed Messaging System for Log Processing," in Proc. NetDB Workshop, 2011.
+[8] J. Kreps, N. Narkhede, and J. Rao, "Kafka: a Distributed Messaging System for Log Processing," in Proc. NetDB Workshop, 2011, pp. 1–7.
 
 [9] M. Zaharia et al., "Apache Spark: A Unified Engine for Big Data Processing," Communications of the ACM, vol. 59, no. 11, pp. 56–65, 2016.
 
-[10] Apache Software Foundation, "Apache Kafka Documentation." https://kafka.apache.org/documentation/
+[10] Apache Software Foundation, "Apache Kafka Documentation." https://kafka.apache.org/documentation/ (truy cập ngày 30/12/2026).
 
-[11] E. A. Lopez-Rojas, A. Elmir, and S. Axelsson, "PaySim: A financial mobile money simulator for fraud detection," in Proc. 28th European Modeling and Simulation Symposium (EMSS), 2016.
+[11] E. A. Lopez-Rojas, A. Elmir, and S. Axelsson, "PaySim: A financial mobile money simulator for fraud detection," in Proc. 28th European Modeling and Simulation Symposium (EMSS), 2016, pp. 249–255.
 
-[12] Apache Software Foundation, "Apache Parquet Documentation." https://parquet.apache.org/docs/
+[12] Apache Software Foundation, "Apache Parquet Documentation." https://parquet.apache.org/docs/ (truy cập ngày 30/12/2026).
 
-[13] M. Zaharia et al., "Resilient Distributed Datasets: A Fault-Tolerant Abstraction for In-Memory Cluster Computing," in Proc. 9th USENIX Symposium on Networked Systems Design and Implementation (NSDI), 2012.
+[13] M. Zaharia et al., "Resilient Distributed Datasets: A Fault-Tolerant Abstraction for In-Memory Cluster Computing," in Proc. 9th USENIX Symposium on Networked Systems Design and Implementation (NSDI), 2012, pp. 15–28.
 
 [14] M. Armbrust et al., "Spark SQL: Relational Data Processing in Spark," in Proc. ACM SIGMOD International Conference on Management of Data, 2015, pp. 1383–1394.
 

@@ -50,7 +50,7 @@ Hai nhóm trên bổ sung cho nhau. Có hai cách kết hợp phổ biến. Các
 
 ### 1.7.6. Phát hiện gian lận trên nền tảng dữ liệu lớn
 
-Phần lớn nghiên cứu đánh giá mô hình trên tệp dữ liệu tĩnh. Khi đưa vào vận hành, hệ thống còn phải tiếp nhận giao dịch liên tục và trả kết quả nhanh. SCARFF là một ví dụ tiêu biểu: hệ thống này ghép Kafka, Spark và Cassandra để phát hiện gian lận thẻ tín dụng theo luồng [13]. Đề tài có cùng hướng tiếp cận nhưng khác ở ba điểm: áp dụng cho giao dịch tiền di động, lưu trữ trên HDFS và Hive theo nội dung môn học, và dùng mô hình XGBoost kết hợp Autoencoder.
+Phần lớn nghiên cứu đánh giá mô hình trên tệp dữ liệu tĩnh. Khi đưa vào vận hành, hệ thống còn phải tiếp nhận giao dịch liên tục và trả kết quả nhanh. SCARFF là một ví dụ tiêu biểu: hệ thống này ghép Kafka, Spark và Cassandra để phát hiện gian lận thẻ tín dụng theo luồng [13]. Đề tài có cùng hướng tiếp cận nhưng khác ở ba điểm: áp dụng cho giao dịch tiền di động, lưu trữ trên HDFS và Hive theo nội dung môn học, và dùng mô hình XGBoost kết hợp Autoencoder. Bảng 1.2 so sánh các nhóm phương pháp.
 
 ## 1.8. So sánh và lý do lựa chọn
 

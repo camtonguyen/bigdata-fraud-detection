@@ -10,7 +10,7 @@ Bộ dữ liệu PaySim gồm 6.362.620 giao dịch với 11 cột, mô phỏng 
 
 ### 2.6.2. Lọc loại giao dịch và các đặc trưng theo từng giao dịch
 
-Vì năm loại giao dịch còn lại không có vụ gian lận nào, bước tiền xử lý chỉ giữ `TRANSFER` và `CASH_OUT`. Việc này loại khoảng 56 % số dòng và đưa tỷ lệ gian lận của dữ liệu còn lại từ 0,13 % lên khoảng 0,30 %, tức giảm nhẹ mức mất cân bằng mà không bỏ sót vụ gian lận nào. Hệ thống cũng chỉ chấm điểm hai loại này khi chạy luồng.
+Vì ba loại giao dịch còn lại không có vụ gian lận nào, bước tiền xử lý chỉ giữ `TRANSFER` và `CASH_OUT`. Việc này loại khoảng 56 % số dòng và đưa tỷ lệ gian lận của dữ liệu còn lại từ 0,13 % lên khoảng 0,30 %, tức giảm nhẹ mức mất cân bằng mà không bỏ sót vụ gian lận nào. Hệ thống cũng chỉ chấm điểm hai loại này khi chạy luồng.
 
 Chín đặc trưng đầu vào của mô hình gồm năm cột số có sẵn (`amount` và bốn cột số dư) cùng bốn đặc trưng suy ra:
 
@@ -36,7 +36,7 @@ Dữ liệu được chia theo `step`, không xáo trộn ngẫu nhiên. Giao d�
 
 Phương án chia gồm bốn phần liên tiếp theo `step`. Tập kiểm tra (test) là 20 % số step cuối. Phần train là 80 % số step đầu, được chia tiếp làm đôi: nửa đầu dùng để huấn luyện Autoencoder, nửa sau dùng để huấn luyện XGBoost. Trong nửa sau, 20 % số step cuối làm tập kiểm định (validation), 80 % số step còn lại để XGBoost học. Việc chia đôi phần train có chủ đích: lỗi tái tạo của Autoencoder mà XGBoost thấy khi huấn luyện phải là lỗi trên dữ liệu mà Autoencoder chưa từng học, giống điều xảy ra trên tập kiểm tra và khi chạy thật. Nếu XGBoost học trên chính dữ liệu đã dùng để huấn luyện Autoencoder, lỗi tái tạo trên đó nhỏ hơn thực tế và XGBoost sẽ đánh giá sai mức hữu ích của đặc trưng này. Tập kiểm định chỉ dùng để dừng sớm, chọn siêu tham số và chọn ngưỡng; tập kiểm tra chỉ dùng để báo cáo. Ranh giới được tính theo số step chứ không theo số dòng. Với dữ liệu của đề tài (sau khi lọc `TRANSFER` và `CASH_OUT`), đoạn Autoencoder là các step ≤ 297, đoạn XGBoost học là step 298–534, đoạn kiểm định là step 535–594 và tập kiểm tra là các step sau 594.
 
-Số giao dịch mỗi ngày giảm mạnh ở nhiều ngày về sau trong khi số vụ gian lận gần như không đổi (khoảng 265 vụ mỗi ngày), nên tỷ lệ gian lận của từng phần phụ thuộc vào chỗ cắt và không đồng đều giữa train và test. Đây là một đặc điểm của dữ liệu mô phỏng và là lý do độ đo được chọn phải không phụ thuộc vào tỷ lệ lớp (xem mục 2.9).
+Số giao dịch mỗi ngày giảm mạnh ở nhiều ngày về sau trong khi số vụ gian lận gần như không đổi (khoảng 265 vụ mỗi ngày), nên tỷ lệ gian lận của từng phần phụ thuộc vào chỗ cắt và không đồng đều giữa train và test. Đây là một đặc điểm của dữ liệu mô phỏng nên PR-AUC trên tập kiểm tra phải được so với tỷ lệ gian lận của chính tập đó, không phải 0,13 % của toàn bộ dữ liệu (mục 3.1.4).
 
 ### 2.7.2. Class weight
 
@@ -68,7 +68,7 @@ Mô hình dùng `scale_pos_weight` như trên và mục tiêu nhị phân; thư�
 
 Autoencoder là mạng nơ-ron học nén đầu vào về một biểu diễn ngắn rồi dựng lại đầu vào từ biểu diễn đó [4]. Khi chỉ huấn luyện trên giao dịch bình thường, mạng học cách tái tạo tốt các mẫu có cấu trúc giống giao dịch bình thường, còn giao dịch khác thường được tái tạo kém hơn. Sai số tái tạo vì vậy dùng được như điểm bất thường [5]. Cách này không cần nhãn gian lận khi huấn luyện, phù hợp với bối cảnh có rất ít mẫu gian lận và kiểu gian lận có thể thay đổi.
 
-Mạng dùng trong đề tài có đối xứng 9 → 32 → 16 → 8 → 16 → 32 → 9: phần mã hóa nén chín đặc trưng xuống lớp thắt cổ chai 8 chiều, phần giải mã dựng lại chín đặc trưng. Các lớp ẩn dùng hàm kích hoạt ReLU, lớp ra tuyến tính; hàm mất mát là sai số bình phương trung bình (MSE) và bộ tối ưu là Adam [10], cài đặt bằng Keras trên TensorFlow [11]. Huấn luyện tối đa 20 epoch, kích thước lô 1.024, 10 % dữ liệu để kiểm định và dừng sớm sau 3 epoch không cải thiện (khôi phục trọng số tốt nhất). Mạng chỉ học trên giao dịch bình thường của nửa đầu phần train. Đầu vào đi qua hàm log có dấu và chuẩn hóa như mục 2.6.3, với trung bình và độ lệch chuẩn chỉ tính trên đoạn huấn luyện này.
+Mạng dùng trong đề tài có cấu trúc đối xứng 9 → 32 → 16 → 8 → 16 → 32 → 9: phần mã hóa nén chín đặc trưng xuống lớp thắt cổ chai 8 chiều, phần giải mã dựng lại chín đặc trưng. Các lớp ẩn dùng hàm kích hoạt ReLU, lớp ra tuyến tính; hàm mất mát là sai số bình phương trung bình (MSE) và bộ tối ưu là Adam [10], cài đặt bằng Keras trên TensorFlow [11]. Huấn luyện tối đa 20 epoch, kích thước lô 1.024, 10 % dữ liệu để kiểm định và dừng sớm sau 3 epoch không cải thiện (khôi phục trọng số tốt nhất). Mạng chỉ học trên giao dịch bình thường của nửa đầu phần train. Đầu vào đi qua hàm log có dấu và chuẩn hóa như mục 2.6.3, với trung bình và độ lệch chuẩn chỉ tính trên đoạn huấn luyện này.
 
 Với mỗi giao dịch, lỗi tái tạo `ae_error` là MSE giữa đầu vào đã biến đổi và đầu ra của mạng. Gọi `ae_p99` là phân vị 99 của `ae_error` trên giao dịch bình thường của đoạn huấn luyện Autoencoder; điểm bất thường chuẩn hóa để hiển thị là `ae_score = min(ae_error / ae_p99, 1)`, nằm trong [0, 1]. Điểm này chỉ dùng cho dashboard, còn mô hình kết hợp dùng giá trị lỗi gốc như mô tả dưới đây.
 
@@ -85,7 +85,7 @@ Quy trình huấn luyện gồm các bước theo thứ tự:
 3. Huấn luyện lại XGBoost một lần trên chín đặc trưng cũ cộng `ae_log_error`, với cùng cơ chế dừng sớm và dò lưới theo PR-AUC như mục 2.8.2.
 4. Chọn ngưỡng cảnh báo trên tập kiểm định: ngưỡng là điểm trên đường Precision–Recall có F1 cao nhất, rồi lưu cùng `ae_p99` vào `threshold.json`.
 
-Điểm số cuối cùng của mô hình (`hybrid_score`) là xác suất gian lận do XGBoost trả về; giao dịch bị cảnh báo khi `hybrid_score` không nhỏ hơn ngưỡng. Theo data contract, ngưỡng chỉ được áp dụng ở một nơi là hàm `score()` dùng khi chấm điểm trong luồng streaming. Để kiểm tra riêng đóng góp của Autoencoder, thực nghiệm ở Chương 3 so sánh mô hình này với XGBoost không có đặc trưng `ae_log_error` huấn luyện trên cùng đoạn dữ liệu.
+Điểm số cuối cùng của mô hình (`hybrid_score`) là xác suất gian lận do XGBoost trả về; giao dịch bị cảnh báo khi `hybrid_score` không nhỏ hơn ngưỡng. Theo hợp đồng dữ liệu, ngưỡng chỉ được áp dụng ở một nơi là hàm `score()` dùng khi chấm điểm trong luồng streaming. Để kiểm tra riêng đóng góp của Autoencoder, thực nghiệm ở Chương 3 so sánh mô hình này với XGBoost không có đặc trưng `ae_log_error` huấn luyện trên cùng đoạn dữ liệu.
 
 ## 2.9. Độ đo đánh giá
 
@@ -101,7 +101,7 @@ Tất cả mô hình, kể cả luật cũ `isFlaggedFraud` của hệ thống, 
 
 ## Tài liệu tham khảo (phần mô hình)
 
-[1] E. A. Lopez-Rojas, A. Elmir, and S. Axelsson, "PaySim: A financial mobile money simulator for fraud detection," in Proc. 28th European Modeling and Simulation Symposium (EMSS), 2016.
+[1] E. A. Lopez-Rojas, A. Elmir, and S. Axelsson, "PaySim: A financial mobile money simulator for fraud detection," in Proc. 28th European Modeling and Simulation Symposium (EMSS), 2016, pp. 249–255.
 
 [2] T. Chen and C. Guestrin, "XGBoost: A Scalable Tree Boosting System," in Proc. 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining, 2016, pp. 785–794.
 
