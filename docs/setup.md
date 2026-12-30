@@ -78,4 +78,5 @@ Cách này chậm hơn và cần Docker đang chạy; lint (`ruff`) và hook git
 Giao diện:
 - HDFS NameNode: http://localhost:9870
 - Spark Master: http://localhost:8080
+- Spark UI của job đang chạy (`make stream`, `make train`): http://localhost:4040
 - Dashboard: http://localhost:8501

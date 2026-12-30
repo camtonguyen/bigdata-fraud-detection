@@ -14,7 +14,7 @@ Hai điểm đầu là bài toán của học máy, điểm thứ ba là bài to
 
 ## 2. Mục tiêu của đề tài
 
-Mục tiêu tổng quát là xây dựng một hệ thống hoàn chỉnh, từ lúc giao dịch phát sinh tới lúc cảnh báo hiện trên màn hình giám sát, có khả năng chấm điểm gian lận cho từng giao dịch trong thời gian gần thực. Mục tiêu này được chia thành bốn mục tiêu cụ thể:
+Mục tiêu tổng quát là xây dựng một hệ thống hoàn chỉnh, từ lúc giao dịch phát sinh tới lúc cảnh báo hiện trên màn hình giám sát, có khả năng chấm điểm gian lận cho từng giao dịch gần thời gian thực. Mục tiêu này được chia thành bốn mục tiêu cụ thể:
 
 1. Xây dựng đường ống dữ liệu gồm Apache Kafka để tiếp nhận giao dịch, Spark Structured Streaming để xử lý và chấm điểm, HDFS cùng Hive để lưu trữ, và một dashboard để theo dõi cảnh báo.
 2. Xây dựng mô hình phát hiện gian lận kết hợp học có giám sát (XGBoost) với học không giám sát (Autoencoder), trong đó lỗi tái tạo của Autoencoder được dùng làm một đặc trưng đầu vào của XGBoost.
@@ -39,7 +39,7 @@ Về dữ liệu, đề tài dùng bộ PaySim với 6.362.620 giao dịch, mô 
 
 Về hệ thống, toàn bộ các thành phần được triển khai bằng Docker Compose trên một máy tính. Cách triển khai này giữ đúng vai trò của từng thành phần nhưng chưa phản ánh khả năng mở rộng trên một cụm nhiều máy.
 
-Đề tài chỉ dùng bộ PaySim, không dùng thêm bộ dữ liệu khác, và xử lý mất cân bằng bằng class weight và undersampling, không sinh mẫu tổng hợp bằng SMOTE. Đề tài cũng không bao gồm việc chặn giao dịch tự động, không xây dựng đặc trưng theo lịch sử từng tài khoản trong luồng streaming, và không so sánh thực nghiệm với các nền tảng xử lý luồng khác như Apache Flink. Các nội dung này được nêu ở phần hướng phát triển.
+Đề tài chỉ dùng bộ PaySim, không dùng thêm bộ dữ liệu khác, và xử lý mất cân bằng bằng class weight, không sinh mẫu tổng hợp bằng SMOTE. Kỹ thuật undersampling đã được cài đặt nhưng chưa dùng khi huấn luyện. Đề tài cũng không bao gồm việc chặn giao dịch tự động, không xây dựng đặc trưng theo lịch sử từng tài khoản trong luồng streaming, và không so sánh thực nghiệm với các nền tảng xử lý luồng khác như Apache Flink. Các nội dung này được nêu ở phần hướng phát triển.
 
 ## 5. Phương pháp thực hiện
 
@@ -69,4 +69,4 @@ Ngoài phần Mở đầu và Kết luận, báo cáo gồm ba chương:
 
 [3] Báo Sài Gòn Giải Phóng, "Năm 2025, thiệt hại do lừa đảo trực tuyến ở Việt Nam ước tính trên 6.000 tỷ đồng" (dẫn Hiệp hội An ninh mạng quốc gia và Bộ Công an), 07/01/2026. https://www.sggp.org.vn/nam-2025-thiet-hai-do-lua-dao-truc-tuyen-o-viet-nam-uoc-tinh-tren-6000-ty-dong-post832336.html
 
-[4] E. A. Lopez-Rojas, A. Elmir, and S. Axelsson, "PaySim: A financial mobile money simulator for fraud detection," in Proc. 28th European Modeling and Simulation Symposium (EMSS), 2016.
+[4] E. A. Lopez-Rojas, A. Elmir, and S. Axelsson, "PaySim: A financial mobile money simulator for fraud detection," in Proc. 28th European Modeling and Simulation Symposium (EMSS), 2016, pp. 249–255.

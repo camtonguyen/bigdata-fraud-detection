@@ -1,6 +1,6 @@
 # CHƯƠNG 2. PHÂN TÍCH VÀ THIẾT KẾ (phần hệ thống – T32)
 
-> Phần phân tích và thiết kế hệ thống của Chương 2, đặt trước phần mô hình (T33, Tố). Chương 1 đã trình bày lý thuyết của từng công nghệ; chương này trả lời hệ thống cần làm gì, gồm những khối nào, dữ liệu đi qua các khối ra sao và vì sao thiết kế như vậy. Cách cài đặt cụ thể và ảnh chụp màn hình nằm ở mục 3.2 (T34), số liệu hiệu năng ở mục 3.4 (T36). Số mục, số hình và số bảng là tạm, chờ dàn trang (T38).
+> Phần phân tích và thiết kế hệ thống của Chương 2, đặt trước phần mô hình (T33, Tố). Chương 1 đã trình bày lý thuyết của từng công nghệ; chương này trả lời hệ thống cần làm gì, gồm những khối nào, dữ liệu đi qua các khối ra sao và vì sao thiết kế như vậy. Cách cài đặt cụ thể và ảnh chụp màn hình nằm ở mục 3.2 (T34), số liệu hiệu năng ở mục 3.4 (T36). Số mục, số bảng và số hình theo `final.docx`.
 
 ## 2.1. Phân tích bài toán và yêu cầu
 
@@ -8,7 +8,7 @@
 
 Một dịch vụ thanh toán di động nhận liên tục các giao dịch chuyển tiền, rút tiền, thanh toán của khách hàng. Kẻ gian chiếm quyền một tài khoản thường chuyển hết số dư sang một tài khoản trung gian rồi rút ra ngay, nên nếu chỉ phát hiện vào cuối ngày bằng một báo cáo tổng hợp thì tiền đã mất. Hệ thống cần chấm điểm từng giao dịch ngay khi nó xảy ra và báo cho bộ phận chống gian lận trong vòng vài giây.
 
-Có ba bên tham gia. **Hệ thống thanh toán** là nguồn phát giao dịch; trong đề tài vai trò này do một producer phát lại bộ dữ liệu PaySim [1] đảm nhận, vì không có dữ liệu giao dịch thật. **Bộ phận chống gian lận** là người dùng chính: theo dõi cảnh báo theo thời gian thực và tra cứu lại lịch sử. **Nhóm phát triển mô hình** huấn luyện, đánh giá và cập nhật mô hình từ dữ liệu lịch sử.
+Có ba bên tham gia. **Hệ thống thanh toán** là nguồn phát giao dịch; trong đề tài vai trò này do một producer phát lại bộ dữ liệu PaySim [1] đảm nhận, vì không có dữ liệu giao dịch thật. **Bộ phận chống gian lận** là người dùng chính: theo dõi cảnh báo theo thời gian thực và tra cứu lại lịch sử. **Nhóm phát triển mô hình** huấn luyện, đánh giá và cập nhật mô hình từ dữ liệu lịch sử. Bảng 2.1 liệt kê các yêu cầu chức năng.
 
 ### 2.1.2. Yêu cầu chức năng
 
@@ -25,7 +25,7 @@ Có ba bên tham gia. **Hệ thống thanh toán** là nguồn phát giao dịch
 
 ### 2.1.3. Yêu cầu phi chức năng
 
-Để đặt mức thông lượng có căn cứ, nhóm đo tải của chính bộ dữ liệu. PaySim mô phỏng 743 giờ với 6.362.620 giao dịch, trung bình 8.563 giao dịch mỗi giờ (khoảng 2,4 giao dịch/giây); giờ đông nhất có 51.352 giao dịch, tức khoảng 14,3 giao dịch/giây. Một dịch vụ thật có thể lớn hơn PaySim hàng trăm lần, nên nhóm đặt mục tiêu thông lượng cao hơn tải đỉnh của dữ liệu nhiều bậc, để kết quả còn ý nghĩa khi quy mô tăng.
+Để đặt mức thông lượng có căn cứ, nhóm đo tải của chính bộ dữ liệu. PaySim mô phỏng 743 giờ với 6.362.620 giao dịch, trung bình 8.563 giao dịch mỗi giờ (khoảng 2,4 giao dịch/giây); giờ đông nhất có 51.352 giao dịch, tức khoảng 14,3 giao dịch/giây. Một dịch vụ thật có thể lớn hơn PaySim hàng trăm lần, nên nhóm đặt mục tiêu thông lượng cao hơn tải đỉnh của dữ liệu nhiều bậc, để kết quả còn ý nghĩa khi quy mô tăng. Bảng 2.2 liệt kê các yêu cầu phi chức năng.
 
 **Bảng 2.2. Yêu cầu phi chức năng**
 
@@ -52,7 +52,7 @@ Hệ thống tách thành hai luồng dùng chung tầng lưu trữ và kho mô 
 
 **Hình 2.1. Kiến trúc tổng thể: luồng streaming (suy luận) và luồng batch (huấn luyện) nối với nhau qua kho mô hình**
 
-Cách chia này gần với kiến trúc Lambda [2], vốn tách lớp xử lý lô và lớp xử lý luồng, nhưng khác ở một điểm quan trọng: trong Lambda, cả hai lớp cùng tính một kết quả và phải hợp nhất ở lớp phục vụ, nên logic bị viết hai lần. Ở đây hai luồng làm hai việc khác nhau, luồng batch chỉ sinh ra mô hình còn luồng streaming chỉ dùng mô hình, nên không có bước hợp nhất kết quả. Phần logic dùng chung duy nhất là tạo đặc trưng, và phần này nằm trong một mô-đun duy nhất được cả hai luồng gọi. Huấn luyện không chạy theo luồng vì Autoencoder và XGBoost cần nhìn toàn bộ dữ liệu huấn luyện nhiều lượt, và mô hình gian lận không cần cập nhật theo từng giây.
+Cách chia này gần với kiến trúc Lambda [2], vốn tách lớp xử lý lô và lớp xử lý luồng, nhưng khác ở một điểm quan trọng: trong Lambda, cả hai lớp cùng tính một kết quả và phải hợp nhất ở lớp phục vụ, nên logic bị viết hai lần. Ở đây hai luồng làm hai việc khác nhau, luồng batch chỉ sinh ra mô hình còn luồng streaming chỉ dùng mô hình, nên không có bước hợp nhất kết quả. Phần logic dùng chung duy nhất là tạo đặc trưng, và phần này nằm trong một mô-đun duy nhất được cả hai luồng gọi. Huấn luyện không chạy theo luồng vì Autoencoder và XGBoost cần nhìn toàn bộ dữ liệu huấn luyện nhiều lượt, và mô hình gian lận không cần cập nhật theo từng giây. Bảng 2.3 liệt kê thành phần, đầu vào và đầu ra của từng tầng.
 
 ### 2.2.2. Các tầng của hệ thống
 
@@ -89,7 +89,7 @@ Kafka đứng giữa nguồn và bộ xử lý để tách hai bên: producer kh
 | B6 | Huấn luyện XGBoost với đặc trưng thêm `ae_log_error`; chọn ngưỡng trên tập kiểm định | Đoạn XGBoost, tập kiểm định | Mô hình XGBoost, ngưỡng cảnh báo |
 | B7 | Ghi thành một phiên bản mới | Kết quả B5, B6 | Thư mục `models/registry/vNNN/` |
 
-Bước B4 là điểm thiết kế quan trọng nhất của luồng batch. Dữ liệu được chia theo thời gian chứ không xáo trộn ngẫu nhiên, để mô hình luôn học từ quá khứ và được đánh giá trên tương lai như khi chạy thật. Autoencoder và XGBoost học trên hai đoạn thời gian khác nhau, nên lỗi tái tạo mà XGBoost nhìn thấy khi học là lỗi trên dữ liệu Autoencoder chưa từng gặp, giống tình huống trong luồng streaming. Chi tiết cách chia và lý do nằm ở mục "Chia dữ liệu theo thời gian" trong phần mô hình của chương này.
+Trong các bước của luồng batch (Hình 2.2, Bảng 2.4), bước B4 là điểm thiết kế quan trọng nhất. Dữ liệu được chia theo thời gian chứ không xáo trộn ngẫu nhiên, để mô hình luôn học từ quá khứ và được đánh giá trên tương lai như khi chạy thật. Autoencoder và XGBoost học trên hai đoạn thời gian khác nhau, nên lỗi tái tạo mà XGBoost nhìn thấy khi học là lỗi trên dữ liệu Autoencoder chưa từng gặp, giống tình huống trong luồng streaming. Chi tiết cách chia và lý do nằm ở mục 2.7.1 (phần mô hình).
 
 ### 2.3.2. Luồng streaming (suy luận)
 
@@ -103,13 +103,13 @@ Bước B4 là điểm thiết kế quan trọng nhất của luồng batch. D�
 |---|---|---|---|
 | S1 | Producer đọc PaySim theo thứ tự `step`, gắn `tx_id`, `event_time`, gửi với khóa `nameOrig` | Tệp CSV | Message JSON trong topic `transactions` |
 | S2 | Spark đọc Kafka theo micro-batch, giữ thời điểm Kafka nhận message (`kafka_ts`) | Topic `transactions` | Bảng dòng chưa phân tích |
-| S3 | Phân tích JSON theo lược đồ của data contract, loại message hỏng | Chuỗi JSON | Giao dịch có kiểu dữ liệu đúng |
+| S3 | Phân tích JSON theo lược đồ của hợp đồng dữ liệu, loại message hỏng | Chuỗi JSON | Giao dịch có kiểu dữ liệu đúng |
 | S4 | Tạo đặc trưng bằng cùng mô-đun với luồng batch, lọc hai loại có thể gian lận | Giao dịch | Giao dịch kèm 9 đặc trưng |
 | S5 | Chấm điểm: Autoencoder tính lỗi tái tạo, XGBoost tính xác suất, so ngưỡng | Đặc trưng, phiên bản mô hình | `ae_score`, `hybrid_score`, `is_fraud_pred` |
 | S6 | Ghi kết quả của micro-batch | Giao dịch đã chấm điểm | Bảng `predictions`; bảng `fraud_alerts` và topic `fraud-alerts` (chỉ giao dịch bị cảnh báo) |
 | S7 | Dashboard đọc topic cảnh báo, làm mới mỗi 2 giây | Topic `fraud-alerts` | Bảng cảnh báo, chỉ số, biểu đồ |
 
-Spark Structured Streaming xử lý theo micro-batch [4]: cứ mỗi chu kỳ kích hoạt (trigger), Spark lấy toàn bộ message mới trong Kafka kể từ lần trước và xử lý như một lô nhỏ. Chu kỳ được đặt là 5 giây. Chu kỳ ngắn hơn giảm độ trễ nhưng tăng chi phí cố định cho mỗi lô; mục 3.4.3 cho thấy giảm chu kỳ từ 5 xuống 1 giây chỉ rút độ trễ trung vị từ khoảng 5,1 xuống 3,5 giây, vì phần còn lại là thời gian xử lý của chính micro-batch.
+Hình 2.3 và Bảng 2.5 trình bày luồng này. Spark Structured Streaming xử lý theo micro-batch [4]: cứ mỗi chu kỳ kích hoạt (trigger), Spark lấy toàn bộ message mới trong Kafka kể từ lần trước và xử lý như một lô nhỏ. Chu kỳ được đặt là 5 giây. Chu kỳ ngắn hơn giảm độ trễ nhưng tăng chi phí cố định cho mỗi lô; mục 3.4.3 cho thấy giảm chu kỳ từ 5 xuống 1 giây chỉ rút độ trễ trung vị từ khoảng 5,1 xuống 3,5 giây, vì phần còn lại là thời gian xử lý của chính micro-batch.
 
 Bước S6 dùng một truy vấn duy nhất với `foreachBatch` để ghi ra ba nơi. Nếu dùng ba truy vấn riêng, mỗi truy vấn sẽ đọc Kafka và chấm điểm lại một lần, tốn gấp ba tài nguyên và có thể cho ba kết quả lệch nhau về thời điểm. Ngưỡng cảnh báo chỉ được so ở một chỗ là bước S5; bước ghi chỉ lọc theo cột `is_fraud_pred` đã có, nên không thể xảy ra tình trạng bảng `predictions` và topic cảnh báo dùng hai ngưỡng khác nhau.
 
@@ -132,11 +132,11 @@ Trước khi viết mã, nhóm thống nhất một hợp đồng dữ liệu (`
 | `transactions` | Producer → Spark | `nameOrig` | 11 cột gốc của PaySim (giữ đúng kiểu số), thêm `tx_id` (UUID) và `event_time` |
 | `fraud-alerts` | Spark → Dashboard | `nameOrig` | Toàn bộ trường của `transactions`, thêm `ae_score`, `hybrid_score`, `is_fraud_pred`, `reason`, `processed_time` |
 
-Message dùng JSON vì dễ đọc khi kiểm tra và producer, Spark, dashboard đều xử lý sẵn được. Mỗi giao dịch mang một mã `tx_id` duy nhất; mã này là khóa để lọc trùng khi đọc kết quả (mục 2.5.2) và để đối chiếu cùng một giao dịch giữa topic, bảng `predictions` và bảng `fraud_alerts` khi kiểm thử đầu cuối.
+Hai topic ở Bảng 2.6 dùng message JSON vì dễ đọc khi kiểm tra và producer, Spark, dashboard đều xử lý sẵn được. Mỗi giao dịch mang một mã `tx_id` duy nhất; mã này là khóa để lọc trùng khi đọc kết quả (mục 2.5.2) và để đối chiếu cùng một giao dịch giữa topic, bảng `predictions` và bảng `fraud_alerts` khi kiểm thử end-to-end.
 
 **Khóa và partition.** Khóa của message là tài khoản gửi `nameOrig`, nên Kafka đưa mọi giao dịch của cùng một tài khoản vào cùng một partition và giữ đúng thứ tự giữa chúng [3]. Hiện mỗi giao dịch được chấm điểm độc lập nên thứ tự chưa ảnh hưởng tới kết quả, nhưng thiết kế này giữ được đường mở rộng sang đặc trưng theo lịch sử tài khoản mà không phải đổi cách phát dữ liệu. Mỗi topic có 3 partition, nghĩa là tối đa 3 tác vụ Spark đọc song song; khi tải tăng có thể tăng số partition và số executor mà không đổi mã nguồn.
 
-**Thời gian.** Mỗi giao dịch có ba mốc thời gian với ba vai trò khác nhau. `event_time` là thời điểm mô phỏng của giao dịch (mốc bắt đầu cộng `step` giờ), dùng để phân vùng dữ liệu theo ngày. `kafka_ts` là lúc Kafka nhận message, còn `processed_time` là lúc Spark chấm điểm; hiệu của hai mốc này là độ trễ của hệ thống. Không dùng `event_time` để đo độ trễ vì đó là thời gian giả lập, không phải thời gian thật.
+**Thời gian.** Mỗi giao dịch có ba mốc thời gian với ba vai trò khác nhau. `event_time` là thời điểm mô phỏng của giao dịch (mốc bắt đầu cộng `step` giờ), dùng để phân vùng dữ liệu theo ngày. `kafka_ts` là lúc Kafka nhận message, còn `processed_time` là lúc Spark bắt đầu micro-batch chứa giao dịch; hiệu của hai mốc này là độ trễ tới lúc bắt đầu xử lý, chưa gồm thời gian chấm điểm và ghi dữ liệu. Không dùng `event_time` để đo độ trễ vì đó là thời gian giả lập, không phải thời gian thật.
 
 ### 2.4.2. Lưu trữ trên HDFS và bảng Hive
 
@@ -150,7 +150,7 @@ Message dùng JSON vì dễ đọc khi kiểm tra và producer, Spark, dashboard
 | `/data/curated/fraud_alerts/dt=YYYY-MM-DD` | Giao dịch bị cảnh báo | Parquet, phân vùng theo ngày |
 | `/checkpoints/sink` | Tiến độ đọc Kafka của job streaming | Định dạng nội bộ của Spark |
 
-Dữ liệu chia hai vùng: vùng `raw` giữ nguyên tệp gốc để có thể nạp lại bất cứ lúc nào, vùng `curated` giữ dữ liệu đã kiểm tra và kết quả. Mọi dữ liệu trong vùng `curated` dùng Parquet, định dạng lưu theo cột, nén tốt và cho phép chỉ đọc các cột cần dùng [5]. Hai bảng kết quả được phân vùng theo ngày `dt` (lấy từ `event_time`), nên truy vấn theo khoảng ngày chỉ đọc đúng các thư mục liên quan.
+Dữ liệu chia hai vùng (Bảng 2.7): vùng `raw` giữ nguyên tệp gốc để có thể nạp lại bất cứ lúc nào, vùng `curated` giữ dữ liệu đã kiểm tra và kết quả. Mọi dữ liệu trong vùng `curated` dùng Parquet, định dạng lưu theo cột, nén tốt và cho phép chỉ đọc các cột cần dùng [5]. Hai bảng kết quả được phân vùng theo ngày `dt` (lấy từ `event_time`), nên truy vấn theo khoảng ngày chỉ đọc đúng các thư mục liên quan.
 
 Ba bảng Hive là bảng ngoài (external) trỏ vào các thư mục trên. Bảng ngoài tách vòng đời của dữ liệu khỏi định nghĩa bảng: xóa hay tạo lại bảng không xóa tệp, và Spark streaming ghi thẳng tệp Parquet theo đường dẫn mà không phải đi qua Hive. Bảng `predictions` chỉ giữ các cột cần cho phân tích và đo hiệu năng (mã, loại, số tiền, điểm, dự đoán, nhãn thật, ba mốc thời gian) thay vì toàn bộ message, để bảng gọn hơn; bảng `fraud_alerts` giữ thêm tài khoản gửi, nhận và lý do cảnh báo để bộ phận chống gian lận tra cứu.
 
@@ -166,7 +166,7 @@ Ba bảng Hive là bảng ngoài (external) trỏ vào các thư mục trên. B�
 | `xgb/` | Mô hình XGBoost dạng `PipelineModel` của Spark | S5 |
 | `threshold.json` | Ngưỡng cảnh báo và phân vị 99 % của lỗi tái tạo (`ae_p99`) | S5 |
 
-Mọi thứ luồng streaming cần để chấm điểm nằm trong một thư mục, kể cả tham số chuẩn hóa và ngưỡng. Nhờ vậy một phiên bản là một đơn vị hoàn chỉnh: không thể xảy ra tình trạng nạp mô hình mới nhưng dùng ngưỡng cũ. Ngưỡng được đọc từ tệp chứ không viết cứng trong mã, nên đổi mô hình không phải sửa mã nguồn.
+Mọi thứ luồng streaming cần để chấm điểm nằm trong một thư mục (Bảng 2.8), kể cả tham số chuẩn hóa và ngưỡng. Nhờ vậy một phiên bản là một đơn vị hoàn chỉnh: không thể xảy ra tình trạng nạp mô hình mới nhưng dùng ngưỡng cũ. Ngưỡng được đọc từ tệp chứ không viết cứng trong mã, nên đổi mô hình không phải sửa mã nguồn. Các quyết định thiết kế chính được tổng hợp ở Bảng 2.9.
 
 ## 2.5. Các quyết định thiết kế
 
@@ -176,7 +176,7 @@ Mọi thứ luồng streaming cần để chấm điểm nằm trong một thư 
 
 | Vấn đề | Lựa chọn | Phương án thay thế | Lý do và đánh đổi |
 |---|---|---|---|
-| Mô hình xử lý luồng | Micro-batch của Spark Structured Streaming, chu kỳ 5 giây | Xử lý từng sự kiện bằng Apache Flink [6] | Độ trễ vài giây đủ cho bài toán cảnh báo; dùng chung Spark với luồng huấn luyện nên một công cụ, một bộ hàm đặc trưng. Đổi lại độ trễ không xuống dưới khoảng 1 giây được |
+| Mô hình xử lý luồng | Micro-batch của Spark Structured Streaming, chu kỳ 5 giây | Xử lý từng sự kiện bằng Apache Flink [6] | Độ trễ vài giây đủ cho bài toán cảnh báo; dùng chung Spark với luồng huấn luyện nên chỉ cần một công cụ, một bộ hàm đặc trưng. Đổi lại độ trễ không xuống dưới khoảng 1 giây được |
 | Đảm bảo xử lý | Ít nhất một lần (at-least-once), lọc trùng theo `tx_id` khi đọc | Đúng một lần (exactly-once) bằng ghi có giao dịch | `foreachBatch` ghi ra ba nơi khác nhau (hai bảng và một topic), khó ghi nguyên tử cùng lúc. Chấp nhận trùng hiếm khi có sự cố, đổi lại thiết kế đơn giản |
 | Số truy vấn streaming | Một truy vấn, ghi ba nơi trong `foreachBatch` | Ba truy vấn riêng | Đọc Kafka và chấm điểm một lần; kết quả ba nơi khớp nhau |
 | Trạng thái giữa các giao dịch | Không giữ trạng thái, không dùng watermark | Đặc trưng cửa sổ theo tài khoản | Mô hình chỉ cần thông tin của từng giao dịch; không có trạng thái nên khởi động lại nhanh, không tốn bộ nhớ |
@@ -188,9 +188,9 @@ Mọi thứ luồng streaming cần để chấm điểm nằm trong một thư 
 
 ### 2.5.2. Chịu lỗi
 
-Khi job streaming dừng (do lỗi hoặc bị tắt), Spark ghi tiến độ đọc Kafka của từng micro-batch vào thư mục checkpoint trên HDFS trước khi xử lý, và đánh dấu hoàn tất sau khi ghi xong. Khi chạy lại, Spark đọc checkpoint và xử lý lại micro-batch chưa được đánh dấu hoàn tất, rồi đọc tiếp từ vị trí đó [4]. Vì giao dịch vẫn nằm trong Kafka cho tới khi hết hạn lưu, không có giao dịch nào bị bỏ qua.
+Để phục hồi khi job streaming dừng (do lỗi hoặc bị tắt), Spark ghi tiến độ đọc Kafka của từng micro-batch vào thư mục checkpoint trên HDFS trước khi xử lý, và đánh dấu hoàn tất sau khi ghi xong. Khi chạy lại, Spark đọc checkpoint và xử lý lại micro-batch chưa được đánh dấu hoàn tất, rồi đọc tiếp từ vị trí đó [4]. Vì giao dịch vẫn nằm trong Kafka cho tới khi hết hạn lưu, không có giao dịch nào bị bỏ qua.
 
-Trường hợp duy nhất gây trùng là job chết sau khi đã ghi một phần kết quả của micro-batch nhưng trước khi đánh dấu hoàn tất: khi chạy lại, micro-batch đó được ghi thêm một lần. Bản ghi trùng có cùng `tx_id` và cùng điểm (vì cùng dữ liệu vào, cùng mô hình), nên chỉ cần lọc theo `tx_id` khi truy vấn. Mục 3.4.5 kiểm chứng điều này bằng cách tắt đột ngột job 10 lần trong khi đang chạy: không mất giao dịch nào, và có đúng một micro-batch bị ghi trùng.
+Trường hợp duy nhất gây trùng là job chết sau khi đã ghi một phần kết quả của micro-batch nhưng trước khi đánh dấu hoàn tất: khi chạy lại, micro-batch đó được ghi thêm một lần. Bản ghi trùng có cùng `tx_id` và cùng điểm (vì cùng dữ liệu vào, cùng mô hình), nên chỉ cần lọc theo `tx_id` khi truy vấn. Mục 3.4.5 kiểm chứng điều này bằng cách tắt đột ngột job 15 lần (2 lượt) trong khi đang chạy: không mất giao dịch nào, và có đúng một micro-batch bị ghi trùng.
 
 ### 2.5.3. Khả năng mở rộng
 
@@ -198,14 +198,14 @@ Thiết kế không phụ thuộc vào việc chạy trên một máy. Muốn t�
 
 ## Tài liệu tham khảo (phần này)
 
-[1] E. A. Lopez-Rojas, A. Elmir, and S. Axelsson, "PaySim: A financial mobile money simulator for fraud detection," in Proc. 28th European Modeling and Simulation Symposium (EMSS), 2016.
+[1] E. A. Lopez-Rojas, A. Elmir, and S. Axelsson, "PaySim: A financial mobile money simulator for fraud detection," in Proc. 28th European Modeling and Simulation Symposium (EMSS), 2016, pp. 249–255.
 
 [2] N. Marz and J. Warren, *Big Data: Principles and Best Practices of Scalable Realtime Data Systems*. Manning Publications, 2015.
 
-[3] J. Kreps, N. Narkhede, and J. Rao, "Kafka: a Distributed Messaging System for Log Processing," in Proc. NetDB Workshop, 2011.
+[3] J. Kreps, N. Narkhede, and J. Rao, "Kafka: a Distributed Messaging System for Log Processing," in Proc. NetDB Workshop, 2011, pp. 1–7.
 
 [4] M. Armbrust et al., "Structured Streaming: A Declarative API for Real-Time Applications in Apache Spark," in Proc. ACM SIGMOD International Conference on Management of Data, 2018, pp. 601–613.
 
-[5] Apache Software Foundation, "Apache Parquet Documentation." https://parquet.apache.org/docs/
+[5] Apache Software Foundation, "Apache Parquet Documentation." https://parquet.apache.org/docs/ (truy cập ngày 30/12/2026).
 
 [6] P. Carbone, A. Katsifodimos, S. Ewen, V. Markl, S. Haridi, and K. Tzoumas, "Apache Flink: Stream and Batch Processing in a Single Engine," Bulletin of the IEEE Computer Society Technical Committee on Data Engineering, vol. 38, no. 4, pp. 28–38, 2015.

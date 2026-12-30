@@ -1,6 +1,6 @@
 # CHƯƠNG 3. THỰC NGHIỆM (phần hiệu năng hệ thống – T36)
 
-> Ghép sau phần so sánh mô hình (T35). Số liệu lấy từ các file trong `results/benchmark/`, hình vẽ bằng `scripts/plot_benchmark.py`. Số mục, số bảng và số hình là tạm, chờ dàn trang (T38).
+> Ghép sau phần so sánh mô hình (T35). Số liệu lấy từ các file trong `results/benchmark/`, hình vẽ bằng `scripts/plot_benchmark.py`. Số mục, số bảng và số hình theo `final.docx`.
 
 ## 3.4. Hiệu năng hệ thống
 
@@ -13,9 +13,9 @@ Một mô hình chính xác chỉ có ích khi hệ thống đưa được kết
 3. Tới mức tải nào thì hệ thống không còn theo kịp?
 4. Khi job xử lý bị tắt đột ngột, có giao dịch nào bị mất hoặc bị ghi trùng không?
 
-Mọi phép đo chạy đúng luồng xử lý thật: producer phát lại PaySim vào Kafka, Spark Structured Streaming tạo đặc trưng, chấm điểm bằng Autoencoder và XGBoost, rồi ghi kết quả ra Parquet trên HDFS và gửi cảnh báo sang Kafka. Dữ liệu đo đi qua topic và thư mục riêng để không lẫn với bảng kết quả của hệ thống. Topic luôn có 3 partition. Trước mỗi lượt đo, hệ thống chạy nóng 30 giây để loại ảnh hưởng của lần nạp mô hình đầu tiên. Một lượt đo chỉ kết thúc khi Spark đã xử lý hết số giao dịch đã gửi. Bảng 3.10 nêu các đại lượng được đo.
+Mọi phép đo chạy đúng luồng xử lý thật: producer phát lại PaySim vào Kafka, Spark Structured Streaming tạo đặc trưng, chấm điểm bằng Autoencoder và XGBoost, rồi ghi kết quả ra Parquet trên HDFS và gửi cảnh báo sang Kafka. Dữ liệu đo đi qua topic và thư mục riêng để không lẫn với bảng kết quả của hệ thống. Topic luôn có 3 partition. Trước mỗi lượt đo, hệ thống chạy nóng 30 giây để loại ảnh hưởng của lần nạp mô hình đầu tiên. Một lượt đo chỉ kết thúc khi Spark đã xử lý hết số giao dịch đã gửi. Bảng 3.7 nêu các đại lượng được đo.
 
-**Bảng 3.10. Các đại lượng đo**
+**Bảng 3.7. Các đại lượng đo**
 
 | Đại lượng | Cách tính |
 |---|---|
@@ -31,9 +31,9 @@ Thí nghiệm chạy trên một máy Apple M2 (8 nhân, 16 GB RAM), trong đó 
 
 ### 3.4.2. Thông lượng và độ trễ ở tải thông thường
 
-Producer phát ở ba mức 100, 1.000 và 5.000 giao dịch/giây, mỗi lượt 120 giây, chu kỳ trigger 5 giây. Mỗi mức được đo ba lần, xen kẽ nhau để biến động của máy theo thời gian không dồn vào một mức. Bảng 3.11 ghi giá trị trung bình, kèm khoảng nhỏ nhất – lớn nhất của ba lần đo cho thông lượng và độ trễ tới lúc ghi xong.
+Producer phát ở ba mức 100, 1.000 và 5.000 giao dịch/giây, mỗi lượt 120 giây, chu kỳ trigger 5 giây. Mỗi mức được đo ba lần, xen kẽ nhau để biến động của máy theo thời gian không dồn vào một mức. Bảng 3.8 ghi giá trị trung bình, kèm khoảng nhỏ nhất – lớn nhất của ba lần đo cho thông lượng và độ trễ tới lúc ghi xong. Hình 3.11 vẽ độ trễ p50 và p95 ở ba mức này.
 
-**Bảng 3.11. Hiệu năng ở ba mức tốc độ producer (trung bình 3 lần đo)**
+**Bảng 3.8. Hiệu năng ở ba mức tốc độ producer (trung bình 3 lần đo)**
 
 | Chỉ số | 100 gd/giây | 1.000 gd/giây | 5.000 gd/giây |
 |---|---|---|---|
@@ -47,9 +47,9 @@ Producer phát ở ba mức 100, 1.000 và 5.000 giao dịch/giây, mỗi lượ
 | Giao dịch gửi / được chấm điểm mỗi lượt | 12.000 / 2.778 | 120.000 / 47.802 | 600.000 / 261.705 |
 | Giao dịch mất / trùng (cả 3 lượt) | 0 / 0 | 0 / 0 | 0 / 0 |
 
-![Hình 3.10. Độ trễ theo tốc độ producer](../results/benchmark/latency.png)
+![Hình 3.11. Độ trễ theo tốc độ producer](../results/benchmark/latency.png)
 
-**Hình 3.10. Độ trễ p50 và p95 theo tốc độ producer (chu kỳ trigger 5 giây)**
+**Hình 3.11. Độ trễ p50 và p95 theo tốc độ producer (chu kỳ trigger 5 giây)**
 
 Tốc độ phát thực tế của producer, bằng số message đã gửi chia cho khoảng thời gian giữa message đầu tiên và cuối cùng có trong kết quả (theo `kafka_ts`), lệch không quá 0,1 % so với tốc độ đặt, nên producer phát đủ tải ở cả ba mức. Số giao dịch được chấm điểm nhỏ hơn số đã gửi vì hệ thống chỉ chấm hai loại `TRANSFER` và `CASH_OUT`; các loại còn lại được đọc rồi loại ở bước tạo đặc trưng.
 
@@ -65,9 +65,9 @@ Spark Structured Streaming không xử lý từng giao dịch một mà gom các
 
 **Thời gian xử lý** phần lớn là chi phí cố định. Số giao dịch trong mỗi micro-batch tăng từ khoảng 480 lên 24.000, gấp 50 lần, nhưng thời gian xử lý chỉ tăng từ 2,59 lên 3,02 giây. Log của một lần chạy riêng ở 200 giao dịch/giây cho thấy trong trung bình 2,66 giây của một micro-batch, khoảng 0,78 giây (29 %) dành cho việc ghi tiến độ vào checkpoint trên HDFS và 1,85 giây (69 %) cho chấm điểm cùng ghi kết quả. Nhóm chưa tách riêng thời gian của Autoencoder, XGBoost và ghi Parquet trong phần 69 % này.
 
-Nếu phân tích trên đúng, rút ngắn chu kỳ trigger phải làm giảm độ trễ, nhưng chỉ tới khi chu kỳ ngắn bằng thời gian xử lý. Nhóm kiểm chứng bằng cách giữ tải 1.000 giao dịch/giây và đổi chu kỳ trigger (Bảng 3.12, Hình 3.11).
+Nếu phân tích trên đúng, rút ngắn chu kỳ trigger phải làm giảm độ trễ, nhưng chỉ tới khi chu kỳ ngắn bằng thời gian xử lý. Nhóm kiểm chứng bằng cách giữ tải 1.000 giao dịch/giây và đổi chu kỳ trigger (Bảng 3.9, Hình 3.12).
 
-**Bảng 3.12. Ảnh hưởng của chu kỳ trigger ở 1.000 giao dịch/giây**
+**Bảng 3.9. Ảnh hưởng của chu kỳ trigger ở 1.000 giao dịch/giây**
 
 | Chu kỳ trigger | Độ trễ tới lúc ghi xong, p50 / p95 (giây) | Thời gian mỗi micro-batch (giây) | Số micro-batch trong một lượt |
 |---|---|---|---|
@@ -75,9 +75,9 @@ Nếu phân tích trên đúng, rút ngắn chu kỳ trigger phải làm giảm 
 | 2 giây | 3,68 / 5,11 | 2,46 | 50 |
 | 5 giây | 5,08 / 7,42 | 2,61 | 24–25 |
 
-![Hình 3.11. Độ trễ theo chu kỳ trigger](../results/benchmark/trigger.png)
+![Hình 3.12. Độ trễ theo chu kỳ trigger](../results/benchmark/trigger.png)
 
-**Hình 3.11. Độ trễ p50 và p95 theo chu kỳ trigger (1.000 giao dịch/giây)**
+**Hình 3.12. Độ trễ p50 và p95 theo chu kỳ trigger (1.000 giao dịch/giây)**
 
 Kết quả đúng với dự đoán. Giảm chu kỳ từ 5 xuống 1 giây làm độ trễ giảm khoảng một phần ba. Tuy nhiên 1 giây và 2 giây cho kết quả gần như nhau, vì mỗi micro-batch vẫn cần khoảng 2,3–2,5 giây: khi chu kỳ ngắn hơn thời gian xử lý, Spark chạy các micro-batch nối tiếp nhau và chu kỳ đặt không còn tác dụng. Như vậy muốn giảm độ trễ xuống dưới khoảng 3 giây thì phải giảm chi phí cố định của micro-batch, không phải giảm chu kỳ.
 
@@ -85,9 +85,9 @@ Kết quả đúng với dự đoán. Giảm chu kỳ từ 5 xuống 1 giây là
 
 ### 3.4.4. Giới hạn tải
 
-Để tìm mức tải mà hệ thống không còn theo kịp, nhóm tăng tốc độ phát lên 10.000–30.000 giao dịch/giây, mỗi lượt 60 giây, chu kỳ trigger 5 giây. Khi chạy một mình với `--rate 0`, một tiến trình producer phát được tối đa khoảng 15.000 giao dịch/giây (ba lần đo: 14.864–15.390). Để producer không trở thành điểm nghẽn, nhóm chạy song song 2 đến 6 tiến trình, mỗi tiến trình 5.000 giao dịch/giây. Mỗi mức được đo một lần.
+Để tìm mức tải mà hệ thống không còn theo kịp, nhóm tăng tốc độ phát lên 10.000–30.000 giao dịch/giây, mỗi lượt 60 giây, chu kỳ trigger 5 giây. Khi chạy một mình với `--rate 0`, một tiến trình producer phát được tối đa khoảng 15.000 giao dịch/giây (ba lần đo: 14.864–15.390). Để producer không trở thành điểm nghẽn, nhóm chạy song song 2 đến 6 tiến trình, mỗi tiến trình 5.000 giao dịch/giây. Mỗi mức được đo một lần. Bảng 3.10 ghi kết quả.
 
-**Bảng 3.13. Hiệu năng khi tăng tải**
+**Bảng 3.10. Hiệu năng khi tăng tải**
 
 | Tốc độ phát (gd/giây) | Thông lượng (gd/giây) | Độ trễ tới lúc ghi xong, p50 / p95 (giây) | Thời gian mỗi micro-batch, trung bình / lớn nhất (giây) | Mất / trùng |
 |---|---|---|---|---|
@@ -96,21 +96,21 @@ Kết quả đúng với dự đoán. Giảm chu kỳ từ 5 xuống 1 giây là
 | 20.000 | 17.613,1 | 7,70 / 10,51 | 4,95 / 6,02 | 0 / 0 |
 | 30.000 | 24.652,1 | 14,40 / 20,96 | 8,72 / 11,62 | 0 / 0 |
 
-![Hình 3.12. Thời gian mỗi micro-batch theo tải](../results/benchmark/batch_time.png)
+![Hình 3.13. Thời gian mỗi micro-batch theo tải](../results/benchmark/batch_time.png)
 
-**Hình 3.12. Thời gian trung bình mỗi micro-batch theo tốc độ producer, so với chu kỳ trigger**
+**Hình 3.13. Thời gian trung bình mỗi micro-batch theo tốc độ producer, so với chu kỳ trigger**
 
-Dấu hiệu quá tải là thời gian xử lý một micro-batch vượt chu kỳ trigger, vì khi đó giao dịch mới đến nhanh hơn tốc độ hệ thống dọn xong phần cũ. Hình 3.12 cho thấy ba vùng. Tới 10.000 giao dịch/giây, mọi micro-batch đều xong trong chu kỳ và độ trễ gần như ở mức tải thấp. Từ 15.000 đến 20.000, thời gian trung bình tiến sát 5 giây và một số micro-batch đã vượt chu kỳ. Ở 30.000, micro-batch mất trung bình 8,72 giây, độ trễ p50 tăng gần gấp ba so với tải thông thường.
+Dấu hiệu quá tải là thời gian xử lý một micro-batch vượt chu kỳ trigger, vì khi đó giao dịch mới đến nhanh hơn tốc độ hệ thống dọn xong phần cũ. Hình 3.13 cho thấy ba vùng. Tới 10.000 giao dịch/giây, mọi micro-batch đều xong trong chu kỳ và độ trễ gần như ở mức tải thấp. Từ 15.000 đến 20.000, thời gian trung bình tiến sát 5 giây và một số micro-batch đã vượt chu kỳ. Ở 30.000, micro-batch mất trung bình 8,72 giây, độ trễ p50 tăng gần gấp ba so với tải thông thường.
 
-Do đó, trên cấu hình thử nghiệm, hệ thống hoạt động thoải mái tới khoảng 10.000 giao dịch/giây. Khoảng 20.000 giao dịch/giây là mốc thời gian xử lý một micro-batch bắt đầu vượt chu kỳ 5 giây (trung bình 4,95 giây, lớn nhất 6,02 giây), tức hệ thống bắt đầu tụt lại so với nguồn phát; ở mốc này thông lượng đo được là 17.613 giao dịch/giây. Thông lượng lớn nhất đo được là khoảng 24.650 giao dịch/giây ở mức phát 30.000, nhưng khi đó độ trễ tới lúc ghi xong p50 đã tăng lên 14,4 giây, nên đây không phải mức nên vận hành lâu dài. Khi quá tải, hệ thống chậm đi chứ không mất dữ liệu: các giao dịch chưa kịp xử lý nằm chờ trong Kafka và vẫn được xử lý hết sau đó. Đây là lợi ích trực tiếp của việc đặt Kafka giữa nguồn phát và bộ xử lý.
+Do đó, trên cấu hình thử nghiệm, hệ thống hoạt động thoải mái tới khoảng 10.000 giao dịch/giây. Khoảng 20.000 giao dịch/giây là mốc thời gian xử lý trung bình của một micro-batch chạm sát chu kỳ 5 giây (trung bình 4,95 giây, lớn nhất 6,02 giây), tức hệ thống bắt đầu tụt lại so với nguồn phát; ở mốc này thông lượng đo được là 17.613 giao dịch/giây. Thông lượng lớn nhất đo được là khoảng 24.650 giao dịch/giây ở mức phát 30.000, nhưng khi đó độ trễ tới lúc ghi xong p50 đã tăng lên 14,4 giây, nên đây không phải mức nên vận hành lâu dài. Khi quá tải, hệ thống chậm đi chứ không mất dữ liệu: các giao dịch chưa kịp xử lý nằm chờ trong Kafka và vẫn được xử lý hết sau đó. Đây là lợi ích trực tiếp của việc đặt Kafka giữa nguồn phát và bộ xử lý.
 
 Để dễ hình dung, bộ PaySim có 6,36 triệu giao dịch trong một tháng mô phỏng, trung bình khoảng 2,4 giao dịch/giây.
 
 ### 3.4.5. Khả năng phục hồi khi job bị tắt đột ngột
 
-Nhóm mô phỏng sự cố bằng cách tắt cưỡng bức job streaming (`kill -9`) nhiều lần khi đang có tải 500 giao dịch/giây, rồi khởi động lại ngay. Tín hiệu này không cho job cơ hội dọn dẹp, giống trường hợp tiến trình bị hệ điều hành dừng vì hết bộ nhớ. Producer vẫn phát liên tục trong lúc job chết. Các lần tắt cách nhau khoảng 30 giây, không chọn trước thời điểm trong micro-batch.
+Nhóm mô phỏng sự cố bằng cách tắt cưỡng bức job streaming (`kill -9`) nhiều lần khi đang có tải 500 giao dịch/giây, rồi khởi động lại ngay. Tín hiệu này không cho job cơ hội dọn dẹp, giống trường hợp tiến trình bị hệ điều hành dừng vì hết bộ nhớ. Producer vẫn phát liên tục trong lúc job chết. Các lần tắt cách nhau khoảng 30 giây, không chọn trước thời điểm trong micro-batch. Bảng 3.11 ghi kết quả hai lượt đo.
 
-**Bảng 3.14. Kết quả khi tắt đột ngột job streaming**
+**Bảng 3.11. Kết quả khi tắt đột ngột job streaming**
 
 | Chỉ số | Lượt 1 | Lượt 2 |
 |---|---|---|
@@ -127,7 +127,7 @@ Không có giao dịch nào bị mất sau cả 15 lần tắt. Khi job chết, 
 
 Tuy nhiên, lượt 2 có 1.324 dòng bị ghi trùng. Kiểm tra cho thấy tất cả đều thuộc cùng một micro-batch. Job bị tắt sau khi micro-batch này đã ghi xong kết quả ra Parquet nhưng trước khi checkpoint ghi nhận nó hoàn tất, nên khi khởi động lại, Spark xử lý lại đúng micro-batch đó. Đây là biểu hiện thực tế của bảo đảm "ít nhất một lần" (at-least-once) của `foreachBatch` đã nêu ở mục 1.5.2. Khoảng thời gian dễ xảy ra trùng rất ngắn, nên lượt 1 không gặp trường hợp này.
 
-Hai bản ghi của cùng một giao dịch có điểm số và kết luận giống hệt nhau, nên việc trùng không làm sai quyết định cảnh báo. Khi lọc theo `tx_id`, số dòng còn lại đúng bằng 67.727. Trong bảng `fraud_alerts`, 4 cảnh báo cũng bị ghi lặp và xử lý được theo cách tương tự. Vì vậy các truy vấn thống kê trên hai bảng này cần đếm theo `tx_id` riêng biệt. Muốn loại trùng ngay khi ghi, có thể ghi mỗi micro-batch vào một thư mục theo mã `batch_id` ở chế độ ghi đè; nhóm chưa hiện thực cách này.
+Hai bản ghi của cùng một giao dịch có điểm số và kết luận giống hệt nhau, nên việc trùng không làm sai quyết định cảnh báo. Khi lọc theo `tx_id`, số dòng còn lại đúng bằng 67.727. Trong bảng `fraud_alerts`, 4 cảnh báo cũng bị ghi trùng và xử lý được theo cách tương tự. Vì vậy các truy vấn thống kê trên hai bảng này cần đếm theo `tx_id` riêng biệt. Muốn loại trùng ngay khi ghi, có thể ghi mỗi micro-batch vào một thư mục theo mã `batch_id` ở chế độ ghi đè; nhóm chưa hiện thực cách này.
 
 ### 3.4.6. Đánh giá chung và hạn chế
 
@@ -151,4 +151,4 @@ KILLS=10 SECONDS_SENT=330 bash scripts/recovery_test.sh
 .venv/bin/python scripts/plot_benchmark.py
 ```
 
-Hai lệnh `recovery_test.sh` ghi kết quả ra `recovery_5_kills.json` và `recovery_10_kills.json`. Trên Windows, thay `.venv/bin/python` bằng `.venv/Scripts/python`, với script thì đặt biến `PY`, ví dụ `PY=.venv/Scripts/python KILLS=5 SECONDS_SENT=180 bash scripts/recovery_test.sh`.
+Hai lệnh `recovery_test.sh` ghi kết quả ra `recovery_5_kills.json` và `recovery_10_kills.json`.
