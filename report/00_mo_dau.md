@@ -39,7 +39,7 @@ Về dữ liệu, đề tài dùng bộ PaySim với 6.362.620 giao dịch, mô 
 
 Về hệ thống, toàn bộ các thành phần được triển khai bằng Docker Compose trên một máy tính. Cách triển khai này giữ đúng vai trò của từng thành phần nhưng chưa phản ánh khả năng mở rộng trên một cụm nhiều máy.
 
-Đề tài chỉ dùng bộ PaySim, không dùng thêm bộ dữ liệu khác, và xử lý mất cân bằng bằng class weight và undersampling, không sinh mẫu tổng hợp bằng SMOTE. Đề tài cũng không bao gồm việc chặn giao dịch tự động, không xây dựng đặc trưng theo lịch sử từng tài khoản trong luồng streaming, và không so sánh thực nghiệm với các nền tảng xử lý luồng khác như Apache Flink. Các nội dung này được nêu ở phần hướng phát triển.
+Đề tài chỉ dùng bộ PaySim, không dùng thêm bộ dữ liệu khác, và xử lý mất cân bằng bằng class weight, không sinh mẫu tổng hợp bằng SMOTE. Kỹ thuật undersampling đã được cài đặt nhưng chưa dùng khi huấn luyện. Đề tài cũng không bao gồm việc chặn giao dịch tự động, không xây dựng đặc trưng theo lịch sử từng tài khoản trong luồng streaming, và không so sánh thực nghiệm với các nền tảng xử lý luồng khác như Apache Flink. Các nội dung này được nêu ở phần hướng phát triển.
 
 ## 5. Phương pháp thực hiện
 

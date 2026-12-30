@@ -1,6 +1,6 @@
 # CHƯƠNG 3. THỰC NGHIỆM (phần mô tả dữ liệu và xây dựng hệ thống – T34)
 
-> Bản nháp phần mô tả dữ liệu và xây dựng hệ thống của Chương 3 (Phúc). Phần thực nghiệm so sánh mô hình (T35) do Tố viết, phần hiệu năng (T36) do Hoà viết, sẽ ghép vào cùng chương. Viết dạng đoạn văn; số liệu lấy từ notebook EDA (T09), code trong repo và data contract. Hình 3.1–3.3 là biểu đồ EDA của T10 (Vy, vẽ lại bằng `python -m src.analysis.eda_figures`, lưu ở `results/figures/`). Các chỗ `[Hình 3.x: …]` còn lại là ảnh chụp sẽ bổ sung khi chạy hệ thống với model thật. Kết quả kiểm thử end-to-end ở mục 3.2.7 lấy từ lần chạy `make e2e` trên Docker (comment của Tố ở PR #70) và các issue lỗi #75, #76, #77, #79, #80, #81; tốc độ phát thực tế ở mục 3.2.3 lấy từ `results/benchmark/` (T26). Số mục là tạm, chờ dàn trang (T38).
+> Bản nháp phần mô tả dữ liệu và xây dựng hệ thống của Chương 3 (Phúc). Phần thực nghiệm so sánh mô hình (T35) do Tố viết, phần hiệu năng (T36) do Hoà viết, sẽ ghép vào cùng chương. Viết dạng đoạn văn; số liệu lấy từ notebook EDA (T09), code trong repo và data contract. Hình 3.1–3.3 là biểu đồ EDA của T10 (Vy, vẽ lại bằng `python -m src.analysis.eda_figures`, lưu ở `results/figures/`). Ảnh Hình 3.4–3.9 nằm trong `final.docx`. Kết quả kiểm thử end-to-end ở mục 3.2.7 lấy từ lần chạy `make e2e` trên Docker (comment của Tố ở PR #70) và các issue lỗi #75, #76, #77, #79, #80, #81; tốc độ phát thực tế ở mục 3.2.3 lấy từ `results/benchmark/` (T26). Số mục theo `final.docx`.
 
 ## 3.1. Mô tả dữ liệu
 
@@ -85,14 +85,14 @@ Toàn bộ hạ tầng chạy bằng Docker Compose (`infra/docker-compose.yml`)
 | `kafka` | `confluentinc/cp-kafka:7.6.1` | Topic `transactions`, `fraud-alerts` (3 partition) | 9092 (máy host), 29092 (trong mạng Docker) |
 | `namenode` | `bde2020/hadoop-namenode` (Hadoop 3.2.1) | NameNode của HDFS | 9870 (giao diện web), 9000 |
 | `datanode` | `bde2020/hadoop-datanode` (Hadoop 3.2.1) | Lưu khối dữ liệu HDFS | – |
-| `spark-master` | `fraud-spark` (Spark 3.5 + xgboost, tensorflow) | Spark master, nơi chạy `spark-submit` | 8080 (giao diện web), 7077 |
+| `spark-master` | `fraud-spark` (Spark 3.5 + xgboost, tensorflow) | Spark master, nơi chạy `spark-submit` | 8080 (giao diện web), 7077, 4040 (Spark UI của job) |
 | `spark-worker` | `fraud-spark` | Spark worker (2 lõi, 4 GB) | – |
 
 Image `fraud-spark` dựng từ `bitnamilegacy/spark:3.5` và cài thêm XGBoost, TensorFlow, kafka-python để job huấn luyện và streaming dùng được các mô hình. Thư mục mã nguồn được gắn vào `/opt/app` trong container Spark, nên sửa code trên máy không cần dựng lại image. Hive không chạy thành container riêng: đề tài dùng Hive support có sẵn của Spark với metastore Derby nhúng, các bảng là bảng ngoài (external) trỏ vào tệp Parquet trên HDFS. Cách này giảm ba container và đủ cho nhu cầu của đề tài, đổi lại metastore chỉ phục vụ một phiên làm việc tại một thời điểm.
 
 Các thao tác được gói trong `Makefile`: `make up` khởi động hạ tầng, `make topics` tạo topic Kafka với 3 partition, `make data` tải PaySim và nạp lên HDFS, `make tables` tạo bảng Hive, `make train` huấn luyện, `make stream` chạy job streaming, `make produce` phát giao dịch và `make dashboard` mở dashboard. Hướng dẫn cài đặt cho macOS, Linux và Windows (qua WSL2) nằm trong `docs/setup.md`.
 
-`[Hình 3.4: các container đang chạy (docker compose ps) và giao diện web HDFS, Spark – T27]`
+**Hình 3.4. Các container đang chạy (`docker compose ps`) và giao diện web HDFS, Spark** (ảnh trong `final.docx`)
 
 ### 3.2.2. Nạp dữ liệu batch và bảng Hive
 
@@ -108,7 +108,7 @@ Parquet là định dạng cột, nén tốt và cho phép Spark chỉ đọc c�
 | `fraud.predictions` | `dt` | Mọi giao dịch đã chấm điểm: điểm `ae_score`, `hybrid_score`, dự đoán, nhãn thật, `event_time`, `processed_time`, `kafka_ts` |
 | `fraud.fraud_alerts` | `dt` | Chỉ các giao dịch bị cảnh báo: tài khoản gửi, nhận, số tiền, điểm, lý do, thời điểm cảnh báo |
 
-`[Hình 3.5: truy vấn mẫu trên bảng fraud.predictions bằng spark-sql – T27]`
+**Hình 3.5. Truy vấn mẫu trên bảng `fraud.predictions` bằng `spark-sql`** (ảnh trong `final.docx`)
 
 ### 3.2.3. Producer phát lại giao dịch
 
@@ -122,7 +122,7 @@ Job `src/streaming/fraud_stream.py` đọc topic `transactions` bằng nguồn K
 
 Đầu ra do một truy vấn duy nhất xử lý bằng `foreachBatch`, kích hoạt mỗi 5 giây. Trong mỗi micro-batch, mọi giao dịch đã chấm điểm được ghi thêm vào bảng `predictions`; các giao dịch có `is_fraud_pred = 1` được ghi vào `fraud_alerts` và gửi sang topic `fraud-alerts` cho dashboard. Ngưỡng cảnh báo chỉ áp dụng ở một chỗ là `score()`, phần ghi không tự so ngưỡng. Trạng thái tiến độ đọc Kafka được lưu ở thư mục checkpoint trên HDFS, nên khi job dừng và chạy lại, Spark tiếp tục từ vị trí đã xử lý. Cơ chế `foreachBatch` bảo đảm mỗi giao dịch được xử lý ít nhất một lần: nếu job chết giữa một micro-batch, batch đó có thể được ghi lại khi khởi động lại. Job không dùng watermark vì không có phép tính nào cần giữ trạng thái giữa các giao dịch.
 
-`[Hình 3.6: giao diện Spark UI với truy vấn predictions đang chạy – T27]`
+**Hình 3.6. Giao diện Spark UI với truy vấn `predictions` đang chạy** (ảnh trong `final.docx`)
 
 ### 3.2.5. Huấn luyện và kho mô hình
 
@@ -132,9 +132,9 @@ Luồng huấn luyện (`src/models/train.py`) đọc bảng `transactions_raw`,
 
 Dashboard viết bằng Streamlit (`src/dashboard/`) gồm ba trang, chọn ở menu bên trái. Trang mặc định "Cảnh báo real-time" đọc topic `fraud-alerts` và tự làm mới mỗi 2 giây: bốn chỉ số (số cảnh báo trong phiên, tổng tiền nghi gian lận, điểm trung bình, tỷ lệ cảnh báo đúng theo nhãn PaySim), biểu đồ số cảnh báo theo phút và bảng 50 cảnh báo mới nhất. Trang "So sánh mô hình" đọc `results/experiments/metrics.json` để vẽ PR-AUC, ROC-AUC, Precision, Recall, F1 của các mô hình và luật cũ; trang "Hiệu năng hệ thống" đọc `results/benchmark/benchmark.csv` để vẽ throughput và độ trễ p50, p95 theo tốc độ producer. Khi chưa có Kafka hoặc chưa có kết quả, dashboard dùng dữ liệu giả cùng định dạng và ghi rõ trên giao diện, nhờ đó phần giao diện được phát triển song song với phần xử lý.
 
-`[Hình 3.7: trang cảnh báo real-time của dashboard khi hệ thống chạy end-to-end – T27]`
-`[Hình 3.8: trang so sánh mô hình – sau T25]`
-`[Hình 3.9: trang hiệu năng hệ thống – sau T26]`
+**Hình 3.7. Trang cảnh báo real-time của dashboard khi hệ thống chạy end-to-end** (ảnh trong `final.docx`)
+**Hình 3.8. Trang so sánh mô hình của dashboard** (ảnh trong `final.docx`)
+**Hình 3.9. Trang hiệu năng hệ thống của dashboard** (ảnh trong `final.docx`)
 
 ### 3.2.7. Hợp đồng dữ liệu, kiểm thử và quy trình làm việc nhóm
 

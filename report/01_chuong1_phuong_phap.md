@@ -1,6 +1,6 @@
 # CHƯƠNG 1. TỔNG QUAN (phần các phương pháp phát hiện gian lận – T31)
 
-> Ghép sau phần công nghệ (T30) trong cùng chương. Số mục là tạm; số trong ngoặc vuông là tài liệu tham khảo ở cuối file, khi dàn trang (T38) đánh lại số theo danh mục chung.
+> Ghép sau phần công nghệ (T30) trong cùng chương. Số mục theo `final.docx`; số trong ngoặc vuông là tài liệu tham khảo ở cuối file, khi dàn trang (T38) đánh lại số theo danh mục chung.
 
 ## 1.7. Các phương pháp phát hiện gian lận
 
